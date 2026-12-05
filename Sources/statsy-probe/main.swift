@@ -82,11 +82,11 @@ for cluster in SensorCluster.allCases {
 }
 
 for gpu in snapshot.gpus {
-    let vram = Format.binary(gpu.memoryUsed, of: gpu.memoryTotal)
+    let memory = "\(gpu.memoryLabel.lowercased()) \(Format.binary(gpu.memoryUsed, of: gpu.memoryTotal))"
     let share = Format.percent(gpu.memoryFraction, decimals: 0)
     let util = Format.percent(gpu.utilization, decimals: 0)
     let temperature = Format.decimal(gpu.celsius, decimals: 0)
-    print("gpu \(gpu.id)     vram \(vram)  \(share)%  util \(util)%  \(gpu.powerDescription)  \(temperature)C")
+    print("gpu \(gpu.id)     \(memory)  \(share)%  util \(util)%  \(gpu.powerDescription)  \(temperature)C")
 }
 
 func printProcesses(_ title: String, _ rows: [ProcessSample], _ value: (ProcessSample) -> String) {

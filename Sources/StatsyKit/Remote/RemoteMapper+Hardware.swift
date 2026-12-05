@@ -44,6 +44,10 @@ extension RemoteMapper {
             grouped[cluster, default: []].append(sample.value)
         }
 
+        if target.platform == .macOS, let cpu = metrics.value(collector("cpu_temperature_celsius")) {
+            grouped[.cpu] = [cpu]
+        }
+
         let gpuTemperatures = metrics.samples(collector("gpu_temperature_celsius")).map(\.value)
         if !gpuTemperatures.isEmpty {
             grouped[.gpu] = gpuTemperatures
@@ -107,6 +111,10 @@ extension RemoteMapper {
         let limits = field("power_limit_watts")
         let temperatures = field("temperature_celsius")
 
+        let memoryLabel = switch target.platform {
+        case .macOS: "SHARED"
+        case .linux: target.unifiedMemory ? "GTT" : "VRAM"
+        }
         return total.compactMap { key, size -> GPUReading? in
             guard let index = Int(key) else { return nil }
             let capacity = Self.bytes(size)
@@ -119,7 +127,7 @@ extension RemoteMapper {
                 watts: watts[key] ?? 0,
                 wattLimit: limits[key] ?? 0,
                 celsius: temperatures[key] ?? 0,
-                memoryLabel: target.unifiedMemory ? "GTT" : "VRAM"
+                memoryLabel: memoryLabel
             )
         }
         .sorted { $0.id < $1.id }

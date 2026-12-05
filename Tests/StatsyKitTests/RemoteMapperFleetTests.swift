@@ -44,7 +44,8 @@ struct FleetFixture: Sendable {
     static let macMini3 = FleetFixture(name: "mac-mini-3", target: TargetRegistry.macMini3.remote!)
     static let macMiniM6 = FleetFixture(name: "mac-mini-m6", target: TargetRegistry.macMiniM6.remote!)
     static let macStudio = FleetFixture(name: "mac-studio", target: TargetRegistry.macStudio.remote!)
-    static let all = [homelab1, legion, macMini2, macMini3, macMiniM6, macStudio]
+    static let macStudio2 = FleetFixture(name: "mac-studio-2", target: TargetRegistry.macStudio2.remote!)
+    static let all = [homelab1, legion, macMini2, macMini3, macMiniM6, macStudio, macStudio2]
 }
 
 @Suite("Remote mapper — the rest of the fleet")
@@ -257,7 +258,11 @@ struct RemoteMapperFleetTests {
         #expect(FleetFixture.macMini2.snapshot().thermal.clusters.isEmpty)
     }
 
-    // MARK: - mac-mini-m6 and mac-studio
+}
+
+// MARK: - M6 mini and M5 Ultra Studios
+
+extension RemoteMapperFleetTests {
 
     /// The facts that differ between the Apple silicon Macs newer than M1.
     struct MacExpectation: Sendable, CustomTestStringConvertible {
@@ -268,6 +273,7 @@ struct RemoteMapperFleetTests {
         let inUse: UInt64
         let volumes: [String]
         let dataTotal: UInt64
+        var gpuCount = 0
         var testDescription: String { fixture.target.hostName }
 
         static let all = [
@@ -280,6 +286,11 @@ struct RemoteMapperFleetTests {
                 fixture: .macStudio, clusterCounts: [12, 6, 12, 6], version: "macOS 27.2",
                 memory: 256 << 30, inUse: 136_794_980_352,
                 volumes: ["Data", "Models", "Mirror"], dataTotal: 994_610_155_520
+            ),
+            MacExpectation(
+                fixture: .macStudio2, clusterCounts: [12, 6, 12, 6], version: "macOS 27.2.1",
+                memory: 256 << 30, inUse: 17_074_913_280,
+                volumes: ["Data", "Models", "Mirror"], dataTotal: 1_995_165_736_960, gpuCount: 1
             )
         ]
     }
@@ -294,7 +305,7 @@ struct RemoteMapperFleetTests {
         #expect(snapshot.memory.total == expected.memory)
         #expect(snapshot.memory.inUse == expected.inUse)
         #expect(snapshot.memory.gpuShared == 0)
-        #expect(snapshot.gpus.isEmpty)
+        #expect(snapshot.gpus.count == expected.gpuCount)
     }
 
     @Test("a Mac counts only its internal disk in capacity and throughput", arguments: MacExpectation.all)
@@ -320,6 +331,19 @@ struct RemoteMapperFleetTests {
         #expect(services.totalUnits == 0)
         #expect(services.totalContainers == 0)
         #expect(services.endpoints.isEmpty)
+    }
+
+    @Test("Studio 2 shows shared GPU allocation, live sensors and the stopped inference service")
+    func studio2Sensors() throws {
+        let snapshot = FleetFixture.macStudio2.snapshot()
+        let gpu = try #require(snapshot.gpus.first)
+        #expect(gpu.memoryLabel == "SHARED")
+        #expect(gpu.memoryUsed == 895_270_912)
+        #expect(gpu.memoryTotal == 249_036 * 1_048_576)
+        #expect(snapshot.thermal[.cpu]?.average == 53.572425842285156)
+        #expect(snapshot.thermal[.gpu]?.average == gpu.celsius)
+        #expect(snapshot.services.activeUnits == 3)
+        #expect(snapshot.services.totalUnits == 4)
     }
 
     @Test("Studio reports its three tracked launchd jobs and collector age")

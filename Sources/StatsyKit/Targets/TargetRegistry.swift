@@ -154,11 +154,16 @@ public enum TargetRegistry {
         CPUCluster(name: "Super", coreCount: 6)
     ]
 
-    public static let macStudio = mac(
-        id: "mac-studio", address: "192.168.69.19", localPort: 19119,
-        chip: AppleChip(model: "Apple M5 Ultra", gpuDescription: "80-core GPU", clusters: ultraDie + ultraDie),
-        network: [nas("babynas-models", "Models"), nas("dondenas-models", "Mirror")]
-    )
+    public static let macStudio = studio(id: "mac-studio", address: "192.168.69.19", localPort: 19119)
+    public static let macStudio2 = studio(id: "mac-studio-2", address: "192.168.70.251", localPort: 19351)
+
+    private static func studio(id: String, address: String, localPort: Int) -> Target {
+        mac(
+            id: id, address: address, localPort: localPort,
+            chip: AppleChip(model: "Apple M5 Ultra", gpuDescription: "80-core GPU", clusters: ultraDie + ultraDie),
+            network: [nas("babynas-models", "Models"), nas("dondenas-models", "Mirror")]
+        )
+    }
 
     /// A Mac reached as `stephenbrandon`, named the same in the menu, the
     /// header and its collector's `asset_host` label.
@@ -189,7 +194,7 @@ public enum TargetRegistry {
     }
 
     public static let all: [Target] = [
-        local, homelabAI1, strix, homelab1, homelabLegion, macMini2, macMini3, macMiniM6, macStudio
+        local, homelabAI1, strix, homelab1, homelabLegion, macMini2, macMini3, macMiniM6, macStudio, macStudio2
     ]
 
     public static func target(id: String) -> Target? {

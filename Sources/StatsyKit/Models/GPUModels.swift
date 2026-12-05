@@ -3,9 +3,8 @@ import Foundation
 /// One GPU, as the fleet collector reports it: nvidia-smi, a cached discrete
 /// amdgpu sample, or the unified-memory amdgpu sysfs contract.
 ///
-/// Apple silicon has no equivalent reading: its GPU shares system memory and
-/// publishes neither a VRAM figure nor a board power draw, so a local snapshot
-/// carries no cards at all rather than carrying empty ones.
+/// On a remote Apple GPU, fleet-sensors reports the allocation and wired limit.
+/// The local sampler does not collect a GPU reading.
 public struct GPUReading: Sendable, Equatable, Identifiable {
     /// The collector's `gpu` label — the device index for nvidia-smi and the
     /// amdgpu stage alike.
@@ -17,7 +16,7 @@ public struct GPUReading: Sendable, Equatable, Identifiable {
     public let wattLimit: Double
     public let celsius: Double
     /// What the memory figures are called on this card: `VRAM` on a discrete
-    /// card, `GTT` where the GPU draws from system memory.
+    /// card, `GTT` on the Strix APU, or `SHARED` on an Apple GPU.
     public let memoryLabel: String
 
     public var memoryFraction: Double {

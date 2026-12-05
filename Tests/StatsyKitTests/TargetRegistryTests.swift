@@ -48,12 +48,14 @@ struct TargetRegistryTests {
         #expect(!remote.unifiedMemory)
     }
 
-    @Test("the Studio declares both dies' tiers in CPU index order")
-    func studioConfiguration() throws {
-        let target = try #require(TargetRegistry.target(id: "mac-studio"))
+    @Test("both Studios declare their own tunnel and both dies in CPU index order", arguments: [
+        ("mac-studio", 19119), ("mac-studio-2", 19351)
+    ])
+    func studioConfiguration(id: String, port: Int) throws {
+        let target = try #require(TargetRegistry.target(id: id))
         let remote = try #require(target.remote)
-        #expect(remote.localPort == 19119)
-        #expect(remote.hostName == "mac-studio")
+        #expect(remote.localPort == port)
+        #expect(remote.hostName == id)
         #expect(remote.model == "Apple M5 Ultra")
         #expect(remote.gpuDescription == "80-core GPU")
         // IODeviceTree: per die, cpu0–11 M (Performance) then cpu12–17 P (Super).
@@ -84,7 +86,8 @@ struct TargetRegistryTests {
         (TargetRegistry.macMini2, "stephenbrandon@192.168.68.82", "127.0.0.1", .macOS),
         (TargetRegistry.macMini3, "stephenbrandon@192.168.68.84", "127.0.0.1", .macOS),
         (TargetRegistry.macMiniM6, "stephenbrandon@192.168.70.165", "127.0.0.1", .macOS),
-        (TargetRegistry.macStudio, "stephenbrandon@192.168.69.19", "127.0.0.1", .macOS)
+        (TargetRegistry.macStudio, "stephenbrandon@192.168.69.19", "127.0.0.1", .macOS),
+        (TargetRegistry.macStudio2, "stephenbrandon@192.168.70.251", "127.0.0.1", .macOS)
     ])
     func exporterBinding(target: Target, destination: String, exporter: String, platform: RemotePlatform) throws {
         let remote = try #require(target.remote)

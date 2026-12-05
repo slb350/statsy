@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-05 — Second Mac Studio
+
+Select `mac-studio-2` in the Target menu for the M5 Ultra at `192.168.70.251`. Statsy uses its own SSH forward on port 19351. The installed panel showed CPU and GPU temperatures, shared GPU allocation, both NAS mounts, ranked processes and three of four tracked jobs active with oMLX stopped.
+
 ## 2026-11-09 — Mac Studio
 
 `mac-studio` joins the Target menu, probe and renderer, reached as `stephenbrandon@192.168.69.19` through port 19119. The Studio had no exporter, so the homelab repo now deploys Homebrew's node_exporter 1.12.1 there as a root LaunchDaemon running as `nobody` on loopback, plus a one-minute readiness textfile that reports collector age and whether oMLX, Caffeine and the NAS mounter are loaded. The Darwin thermal collector returned `success 0` on the M5 Ultra and stays disabled.

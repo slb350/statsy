@@ -16,7 +16,7 @@ struct GPUPane: View {
         Pane(
             title: "Graphics",
             accent: Theme.yellow,
-            meta: gpus.count == 1 ? "1 CARD" : "\(gpus.count) CARDS"
+            meta: gpus.count == 1 ? "1 GPU" : "\(gpus.count) GPUS"
         ) {
             if gpus.count == 1, let gpu = gpus.first {
                 LoneCard(gpu: gpu, barHeight: barHeight)

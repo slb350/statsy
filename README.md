@@ -58,10 +58,11 @@ The menu bar item picks which machine the panel shows. The default is this Mac; 
 | `homelab-legion` | Legion Go (Ryzen Z1 Extreme), the operations control plane |
 | `mac-mini-2`, `mac-mini-3` | M1 Mac minis |
 | `mac-mini-m6` | M6 Mac mini, 6 Efficiency + 2 Super + 4 Performance cores |
+| `mac-studio`, `mac-studio-2` | M5 Ultra Studios, each with 36 CPU cores, an 80-core GPU and 256 GiB of shared memory |
 
 ![Statsy showing homelab-ai-1](docs/images/panel-homelab-ai-1.png)
 
-Every target draws this Mac's three columns, process lists included: the host's own `top` streams over a second SSH session. A host with discrete GPUs adds a fourth column of cards, where the reading worth watching is how much VRAM is left. strix does not, because nothing in `/proc/meminfo` sees the memory its GPU holds; that memory is a GPU segment in the memory bar instead, and the GPU's utilisation sits beside the processor figure. The ribbon carries unit, container and endpoint health in place of fan speeds. The minis' exporter publishes no temperatures, and their ribbon says so.
+Every target draws this Mac's three columns, process lists included: the host's own `top` streams over a second SSH session. A host with discrete GPUs adds a fourth column of cards, where the reading worth watching is how much VRAM is left. strix does not, because nothing in `/proc/meminfo` sees the memory its GPU holds; that memory is a GPU segment in the memory bar instead, and the GPU's utilisation sits beside the processor figure. The ribbon carries unit, container and endpoint health in place of fan speeds. On the Studios, the graphics column shows GPU allocation against the wired-memory limit. The ribbon shows the CPU and GPU temperatures published by fleet-sensors.
 
 Switching takes effect on a running panel without restarting it. [docs/adding-a-host.md](docs/adding-a-host.md) covers adding another machine.
 

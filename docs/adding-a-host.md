@@ -75,7 +75,7 @@ public static let homelab3 = linux(
 
 A Mac goes through `mac()`, which takes the address, port, an `AppleChip` (model, GPU and clusters) and the NAS rows, and supplies the `stephenbrandon` login, the loopback forward and the Data volume on `disk0`. A Mac with a different login or a LAN-bound exporter gets a `RemoteTarget` written out in full.
 
-`mac-studio` is the Studio: `stephenbrandon@192.168.69.19`, port 19119, Homebrew's node_exporter run by root launchd as `nobody` on loopback, and Models and Mirror NAS rows for the BabyNas library and its DondeNas copy. The exporter and its readiness collector are deployed from `~/dev/homelab/hosts/mac-studio/`.
+The two M5 Ultra Studios share a hardware profile. `mac-studio` uses `stephenbrandon@192.168.69.19` on workstation port 19119 and `mac-studio-2` uses `stephenbrandon@192.168.70.251` on port 19351. Both use Homebrew's node_exporter run by root launchd as `nobody` on loopback, and Models and Mirror NAS rows for the BabyNas library and its DondeNas copy. The exporter and its readiness collector are deployed from `~/dev/homelab/hosts/mac-studio/`.
 
 `mac-mini-m6` is the explicit M6 example: `stephenbrandon@192.168.70.165`, a loopback-only exporter owned by root launchd, workstation port 19265, one internal APFS container plus Models and Backups NAS rows. Its three tiers are declared from CPU node indices, not `hw.perflevel` order; see [Heterogeneous cores](#heterogeneous-cores).
 
@@ -178,7 +178,7 @@ Discrete cards come from the fleet collector's `homelab_gpu_*` series, keyed on 
 
 Set `unifiedMemory: true` only for a GPU that serves from system memory and whose collector stage reports that pool, as strix's amdgpu stage reports GTT. The fold then adds the GPU's memory to the memory headline and draws no column. Never set it because GPU series are present: ai-1 publishes the same series for discrete VRAM.
 
-An APU with no collector stage, like Legion's Radeon 780M, still reports its temperature through the `amdgpu` hwmon chip, which maps to the GPU sensor cluster. A remote Apple silicon GPU publishes nothing.
+An APU with no collector stage, like Legion's Radeon 780M, still reports its temperature through the `amdgpu` hwmon chip, which maps to the GPU sensor cluster. On the Studios, fleet-sensors publishes Apple GPU allocation, wired limit, utilization, power and temperature. Statsy labels this memory SHARED and leaves Darwin's system memory accounting intact.
 
 ### Heterogeneous cores
 
