@@ -5,8 +5,7 @@ import Foundation
 /// node_exporter publishes nothing per process, so this is the remote
 /// counterpart of `TopProcessSource`: one long-lived `top` on the far side,
 /// its table parsed here, nothing installed on the host. It costs the host
-/// what `top` costs, measured at 0.36% of a core on strix and 0.86% on ai-1
-/// at the 2 s interval, and runs only while a panel is pointed there.
+/// what `top` costs, measured at 0.86% of a core on ai-1 at the 2 s interval, and runs only while a panel is pointed there.
 ///
 /// If the panel dies, ssh dies with it, and the far `top` takes SIGPIPE on its
 /// next write once sshd closes the channel — the same reasoning that keeps

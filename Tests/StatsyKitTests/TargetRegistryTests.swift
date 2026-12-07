@@ -10,7 +10,6 @@ struct TargetRegistryTests {
     func homelab1Hardware() throws {
         let remote = try #require(TargetRegistry.homelab1.remote)
         #expect(remote.gpuDescription == "Radeon AI PRO R9700 32 GB")
-        #expect(!remote.unifiedMemory)
         #expect(remote.diskDevices == ["nvme0n1", "nvme1n1"])
     }
 
@@ -44,8 +43,6 @@ struct TargetRegistryTests {
         #expect(remote.diskDevices == ["disk0"])
         #expect(remote.volumes.map(\.name) == ["Data", "Models", "Backups"])
         #expect(remote.ranksProcesses)
-        // Apple GPU occupancy already lives in the Darwin memory buckets.
-        #expect(!remote.unifiedMemory)
     }
 
     @Test("both Studios declare their own tunnel and both dies in CPU index order", arguments: [
@@ -64,7 +61,6 @@ struct TargetRegistryTests {
         #expect(remote.diskDevices == ["disk0"])
         #expect(remote.volumes.map(\.name) == ["Data", "Models", "Mirror"])
         #expect(remote.volumes.dropFirst().allSatisfy { $0.role == .network })
-        #expect(!remote.unifiedMemory)
     }
 
     @Test("every remote target owns its own tunnel port")
@@ -100,11 +96,11 @@ struct TargetRegistryTests {
 
     @Test("a scrape asks node_exporter for only the named collectors")
     func scrapeURL() throws {
-        let remote = try #require(TargetRegistry.strix.remote)
+        let remote = try #require(TargetRegistry.homelabAI1.remote)
         let url = try #require(remote.scrapeURL(collectors: ["cpu", "meminfo"]))
         let components = try #require(URLComponents(url: url, resolvingAgainstBaseURL: false))
         #expect(components.host == "127.0.0.1")
-        #expect(components.port == 19163)
+        #expect(components.port == 19100)
         #expect(components.path == "/metrics")
         #expect(components.queryItems == [
             URLQueryItem(name: "collect[]", value: "cpu"),

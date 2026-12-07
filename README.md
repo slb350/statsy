@@ -43,7 +43,7 @@ swift run Statsy --render panel.png
 A remote target's layout renders the same way from a captured scrape, with no host attached:
 
 ```bash
-swift run Statsy --render panel.png --target strix --fixture Tests/StatsyKitTests/Fixtures/strix.prom
+swift run Statsy --render panel.png --target homelab-1 --fixture Tests/StatsyKitTests/Fixtures/homelab-1.prom
 ```
 
 ## Targets
@@ -53,7 +53,6 @@ The menu bar item picks which machine the panel shows. The default is this Mac; 
 | Target | Machine |
 | --- | --- |
 | `homelab-ai-1` | Threadripper 3960X with three RTX 3080 20 GB cards, serving a 27B model |
-| `strix` | Strix Halo serving a model out of 128 GB of unified memory |
 | `homelab-1` | Core i5-12600K on MSI Z790 with a Radeon AI PRO R9700 32 GB, running Ubuntu 26.04.1 |
 | `homelab-legion` | Legion Go (Ryzen Z1 Extreme), the operations control plane |
 | `mac-mini-2`, `mac-mini-3` | M1 Mac minis |
@@ -62,7 +61,7 @@ The menu bar item picks which machine the panel shows. The default is this Mac; 
 
 ![Statsy showing homelab-ai-1](docs/images/panel-homelab-ai-1.png)
 
-Every target draws this Mac's three columns, process lists included: the host's own `top` streams over a second SSH session. A host with discrete GPUs adds a fourth column of cards, where the reading worth watching is how much VRAM is left. strix does not, because nothing in `/proc/meminfo` sees the memory its GPU holds; that memory is a GPU segment in the memory bar instead, and the GPU's utilisation sits beside the processor figure. The ribbon carries unit, container and endpoint health in place of fan speeds. On the Studios, the graphics column shows GPU allocation against the wired-memory limit. The ribbon shows the CPU and GPU temperatures published by fleet-sensors.
+Every target draws this Mac's three columns, process lists included: the host's own `top` streams over a second SSH session. A host with discrete GPUs adds a fourth column of cards, where the reading worth watching is how much VRAM is left. The ribbon carries unit, container and endpoint health in place of fan speeds. On the Studios, the graphics column shows GPU allocation against the wired-memory limit. The ribbon shows the CPU and GPU temperatures published by fleet-sensors.
 
 Switching takes effect on a running panel without restarting it. [docs/adding-a-host.md](docs/adding-a-host.md) covers adding another machine.
 
@@ -125,7 +124,7 @@ container's block counts, so `/`, `/System/Volumes/Data` and
 
 The panel refreshes at 1 Hz for about 1.2% of one core. Its `top` child costs more, around 9.5% of a core with 1,760 processes running, because `top` walks every process on each sample. Temperatures sample every five seconds instead: reading all 130 SMC sensors takes 17 ms of blocked hardware wait, and they move far more slowly than that.
 
-A remote target is polled every two seconds rather than every second, because the scrape lands on the machine being measured and the budget applies there as well. Each scrape asks node_exporter for only the collectors the panel reads, and filesystem capacity, which stats every NFS mount, is read every 30 seconds. The streamed `top` costs the host 0.36% of a core on strix and 4.2% on an M1 mini.
+A remote target is polled every two seconds rather than every second, because the scrape lands on the machine being measured and the budget applies there as well. Each scrape asks node_exporter for only the collectors the panel reads, and filesystem capacity, which stats every NFS mount, is read every 30 seconds. The streamed `top` costs the host 0.86% of a core on ai-1 and 4.2% on an M1 mini.
 
 ## Palette
 

@@ -1,11 +1,11 @@
 import StatsyKit
 import SwiftUI
 
-/// Discrete GPUs, as a fourth column beside the three every target draws.
+/// A host's GPUs, as a fourth column beside the three every target draws.
 ///
 /// A column rather than the full-width band it replaced: the band took the
 /// height the process lists need, and a column keeps the other three panes
-/// laid out exactly as the local panel lays them out. VRAM gets the largest
+/// laid out exactly as the local panel lays them out. GPU memory gets the largest
 /// figure because it decides whether a model fits; utilisation and power sit
 /// at idle until a request arrives, so they get tracks.
 struct GPUPane: View {
@@ -36,10 +36,10 @@ struct GPUPane: View {
     }
 }
 
-/// VRAM leaves the memory channel's yellow once the card is nearly full.
+/// GPU memory leaves the memory channel's yellow once the card is nearly full.
 /// Nothing else on the panel changes colour under pressure, so it reads as a
 /// state change rather than decoration.
-private func vramColor(_ gpu: GPUReading) -> Color {
+private func gpuMemoryColor(_ gpu: GPUReading) -> Color {
     gpu.memoryFraction > 0.95 ? Theme.purpleLight : Theme.yellow
 }
 
@@ -64,15 +64,15 @@ private struct LoneCard: View {
     var body: some View {
         HeroNumber(
             value: Format.percent(gpu.memoryFraction, decimals: 0),
-            color: vramColor(gpu),
+            color: gpuMemoryColor(gpu),
             captionLabel: gpu.memoryLabel,
             caption: Format.binary(gpu.memoryUsed, of: gpu.memoryTotal)
         )
 
         VStack(alignment: .leading, spacing: 4) {
-            SegmentedBar(segments: [.init(fraction: gpu.memoryFraction, color: vramColor(gpu))])
+            SegmentedBar(segments: [.init(fraction: gpu.memoryFraction, color: gpuMemoryColor(gpu))])
             HStack {
-                Text("USED \(Format.binary(gpu.memoryUsed))").foregroundStyle(vramColor(gpu))
+                Text("USED \(Format.binary(gpu.memoryUsed))").foregroundStyle(gpuMemoryColor(gpu))
                 Spacer()
                 Text("CAP \(Format.binary(gpu.memoryTotal))").foregroundStyle(Theme.textTertiary)
             }
@@ -120,7 +120,7 @@ private struct CompactCard: View {
                     .font(Theme.numeral(16))
                     .foregroundStyle(Theme.temperature(gpu.celsius))
             }
-            MiniTrack(fraction: gpu.memoryFraction, color: vramColor(gpu), height: 10)
+            MiniTrack(fraction: gpu.memoryFraction, color: gpuMemoryColor(gpu), height: 10)
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(Format.binary(gpu.memoryUsed, of: gpu.memoryTotal))
                     .font(Theme.mono(10))
@@ -129,7 +129,7 @@ private struct CompactCard: View {
                 Text(Format.percent(gpu.memoryFraction, decimals: 0))
                     .font(Theme.numeral(22))
                     .padding(.vertical, -4)
-                    .foregroundStyle(vramColor(gpu))
+                    .foregroundStyle(gpuMemoryColor(gpu))
                 Text("%")
                     .font(Theme.label(10))
                     .foregroundStyle(Theme.textTertiary)

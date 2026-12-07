@@ -92,7 +92,7 @@ A remote target is read from its node_exporter through an SSH forward, and its p
 | Capacity | `node_filesystem_*`, falling back to `homelab_storage_*` | same; APFS reports the container for every volume | `df` |
 | Throughput | `node_disk_*_bytes_total` summed over `diskDevices` | same | `/sys/block/*/stat` |
 | Network | `node_netstat_IpExt_{In,Out}Octets` | `node_network_*_bytes_total` summed, loopback excluded | `netstat -ib` |
-| Temperatures | `node_hwmon_temp_celsius` by chip driver, GPUs from the fleet textfile | none: the thermal collector is disabled | `nvidia-smi` for GPU temperature |
+| Temperatures | `node_hwmon_temp_celsius` by chip driver, GPUs from the fleet textfile | the thermal collector is disabled; the Studios publish CPU and GPU temperatures through fleet-sensors | `nvidia-smi` for GPU temperature |
 | Units, containers, endpoints | `homelab_service_active`, `homelab_container_running`, `homelab_service_http_ready` | `homelab_launchagent_loaded` in place of units | the textfile itself |
 | Processes | `LC_ALL=C top -b -d 2 -w 512 -e k` | `top -l 0 -s 2 -stats pid,command,cpu,mem -n 9999` | `top` |
 

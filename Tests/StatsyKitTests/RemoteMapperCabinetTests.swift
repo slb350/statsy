@@ -31,8 +31,8 @@ struct RemoteMapperCabinetTests {
 
     @Test("cabinet age follows displayed fallback even when hwmon is enabled")
     func enabledHwmonFallbackAge() throws {
-        let text = cabinet.replacingOccurrences(of: "homelab-1", with: "strix")
-        let result = try snapshot(text, target: TargetRegistry.strix)
+        let text = cabinet.replacingOccurrences(of: "homelab-1", with: "homelab-legion")
+        let result = try snapshot(text, target: TargetRegistry.homelabLegion)
         #expect(result.thermal[.cpu]?.average == 26)
         #expect(result.services.collectionAge == 80)
     }
@@ -48,6 +48,18 @@ struct RemoteMapperCabinetTests {
         #expect(result.thermal[.cpu]?.average == 30)
         #expect(result.thermal[.gpu]?.average == 43)
         #expect(result.services.collectionAge == 10)
+    }
+
+    @Test("a textfile GPU temperature replaces the amdgpu hwmon reading rather than joining it")
+    func gpuTemperatureIsSingleSource() throws {
+        let text = """
+        node_hwmon_chip_names{chip="card",chip_name="amdgpu"} 1
+        node_hwmon_temp_celsius{chip="card",sensor="temp1"} 55
+        homelab_gpu_temperature_celsius{asset_host="homelab-legion",gpu="0"} 43
+        """
+        let gpu = try #require(try snapshot(text, target: TargetRegistry.homelabLegion).thermal[.gpu])
+        #expect(gpu.count == 1)
+        #expect(gpu.average == 43)
     }
 
     @Test("direct hardware readings take precedence over cabinet fallback")

@@ -70,8 +70,7 @@ extension RemoteMapper {
             }
         }
 
-        // No fan telemetry: no host here publishes an hwmon fan, and strix's
-        // cabinet fan is an on/off relay rather than a speed.
+        // No fan telemetry: no host here publishes an hwmon fan.
         return (ThermalCalculator.metrics(grouped: grouped), usesCabinet)
     }
 
@@ -90,15 +89,7 @@ extension RemoteMapper {
 
     /// One reading per card, ordered by device index.
     ///
-    /// The fields do not come from one query: on the amdgpu contract they
-    /// are six sysfs reads, and `power_limit_watts` is absent for the whole
-    /// card, not merely for one field of it. A card is therefore keyed on
-    /// `memory_total_bytes` — an integer `gpu` label with a non-zero
-    /// capacity — and a card missing from that series draws no card. A
-    /// `used` without a `total` still raises the memory headline, because
-    /// the fold in `memory(from:)` sums the `used` series label-free: the
-    /// pane reports physical occupancy, the band reports cards. Deliberate;
-    /// the partial case is pinned by a test.
+    /// Not every GPU publishes every field (an Apple GPU has no `power_limit_watts`), so a card is keyed on `memory_total_bytes`: an integer `gpu` label with a non-zero capacity.
     func gpus(from metrics: MetricSet) -> [GPUReading] {
         func field(_ name: String) -> [String: Double] {
             metrics.grouped(collector("gpu_\(name)"), by: "gpu")
@@ -111,10 +102,6 @@ extension RemoteMapper {
         let limits = field("power_limit_watts")
         let temperatures = field("temperature_celsius")
 
-        let memoryLabel = switch target.platform {
-        case .macOS: "SHARED"
-        case .linux: target.unifiedMemory ? "GTT" : "VRAM"
-        }
         return total.compactMap { key, size -> GPUReading? in
             guard let index = Int(key) else { return nil }
             let capacity = Self.bytes(size)
@@ -127,7 +114,7 @@ extension RemoteMapper {
                 watts: watts[key] ?? 0,
                 wattLimit: limits[key] ?? 0,
                 celsius: temperatures[key] ?? 0,
-                memoryLabel: memoryLabel
+                memoryLabel: target.platform.gpuMemoryLabel
             )
         }
         .sorted { $0.id < $1.id }

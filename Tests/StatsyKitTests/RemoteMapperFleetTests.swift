@@ -110,9 +110,7 @@ struct RemoteMapperFleetTests {
         // The driver's usable VRAM excludes a small reserved part of the 32 GB card.
         #expect(gpu.memoryTotal == 34_208_743_424)
         #expect(gpu.wattLimit == 300)
-        #expect(gpu.powerDescription == "\(Format.decimal(gpu.watts, decimals: 0)) / 300 W")
-        // A discrete card's VRAM is not system memory.
-        #expect(FleetFixture.homelab1.snapshot().memory.gpuShared == 0)
+        #expect(gpu.powerDescription == "26 / 300 W")
     }
 
     @Test("homelab-1 sums both NVMe drives for throughput")
@@ -215,7 +213,6 @@ struct RemoteMapperFleetTests {
         #expect(memory.reclaimable == (try value("inactive")))
         #expect(memory.inUse == memory.active + memory.wired + memory.compressed)
         #expect(memory.swapUsed == (try value("swap_used")))
-        #expect(memory.gpuShared == 0)
     }
 
     @Test("a mini's network totals leave out loopback")
@@ -304,7 +301,6 @@ extension RemoteMapperFleetTests {
         #expect(snapshot.machine.platformVersion == expected.version)
         #expect(snapshot.memory.total == expected.memory)
         #expect(snapshot.memory.inUse == expected.inUse)
-        #expect(snapshot.memory.gpuShared == 0)
         #expect(snapshot.gpus.count == expected.gpuCount)
     }
 
@@ -340,6 +336,8 @@ extension RemoteMapperFleetTests {
         #expect(gpu.memoryLabel == "SHARED")
         #expect(gpu.memoryUsed == 895_270_912)
         #expect(gpu.memoryTotal == 249_036 * 1_048_576)
+        // An Apple GPU publishes no power limit.
+        #expect(gpu.wattLimit == 0)
         #expect(snapshot.thermal[.cpu]?.average == 53.572425842285156)
         #expect(snapshot.thermal[.gpu]?.average == gpu.celsius)
         #expect(snapshot.services.activeUnits == 3)

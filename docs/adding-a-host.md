@@ -2,7 +2,7 @@
 
 How to point Statsy at another machine. A host that already runs node_exporter and accepts your SSH key takes one registry entry, one captured fixture and a probe run. A host on a new operating system takes a platform case as well; see [A new operating system](#a-new-operating-system).
 
-Statsy installs nothing on a host. It opens two SSH sessions while the panel is pointed there: a `-L` forward to node_exporter, holding a remote `cat` so the forward dies with the panel, and a streamed `top` for the process lists. Anything the host needs, node_exporter above all, is deployed from the homelab repository (`~/dev/homelab/hosts/<host>/`) under that host's own rules. Strix, for one, admits no new services.
+Statsy installs nothing on a host. It opens two SSH sessions while the panel is pointed there: a `-L` forward to node_exporter, holding a remote `cat` so the forward dies with the panel, and a streamed `top` for the process lists. Anything the host needs, node_exporter above all, is deployed from the homelab repository (`~/dev/homelab/hosts/<host>/`) under that host's own rules.
 
 ## On the host
 
@@ -25,7 +25,7 @@ The collectors each platform asks for are `RemotePlatform.liveCollectors` plus `
 
 An exporter with one of these disabled answers the whole scrape with 400, which the panel shows as a failed link. Declare intentionally disabled live collectors in `RemoteTarget.disabledCollectors`; the provider uses the target’s filtered list. Collectors left out of the list can stay disabled; the minis run without `thermal`.
 
-The rebuilt `homelab-1` disables `hwmon` so the fan controller remains the Radeon’s single wake/read/suspend owner. Its native exporter stays at `192.168.68.73:9100`. CPU and GPU temperatures, Radeon utilization, discrete VRAM, power and cap arrive through the cabinet status textfile. Statsy shows the oldest contributing sample’s age; the two minute-cadence stages can be nearly two minutes behind. The R9700 keeps `unifiedMemory` false. Only Root and Srv have capacity rows: the native exporter excludes NFS, while the collector checks NAS mount presence without reporting capacity. The host contract lives in `~/dev/homelab/hosts/homelab-1/monitoring/README.md`.
+The rebuilt `homelab-1` disables `hwmon` so the fan controller remains the Radeon’s single wake/read/suspend owner. Its native exporter stays at `192.168.68.73:9100`. CPU and GPU temperatures, Radeon utilization, discrete VRAM, power and cap arrive through the cabinet status textfile. Statsy shows the oldest contributing sample’s age; the two minute-cadence stages can be nearly two minutes behind. Only Root and Srv have capacity rows: the native exporter excludes NFS, while the collector checks NAS mount presence without reporting capacity. The host contract lives in `~/dev/homelab/hosts/homelab-1/monitoring/README.md`.
 
 ## 1. Gather the facts
 
@@ -35,14 +35,13 @@ Every field of `RemoteTarget`, where its value comes from, and what goes wrong i
 | --- | --- | --- |
 | `sshUser`, `sshHost` | the account you log in with and the host's reserved address (`docs/01-hosts.md` in the homelab repo) | no data |
 | `exporterHost` | the listen address found above | the forward connects to nothing |
-| `localPort` | `19100` plus the address's last octet (strix at `.63` is 19163); ai-1's 19100 predates the rule. `TargetRegistryTests.distinctPorts` rejects a clash | a second target's tunnel collides |
+| `localPort` | `19100` plus the address's last octet (homelab-1 at `.73` is 19173); ai-1's 19100 predates the rule. `TargetRegistryTests.distinctPorts` rejects a clash | a second target's tunnel collides |
 | `platform` | `.linux` or `.macOS` | memory, network and the header are read from the wrong series |
 | `hostName` | the `asset_host` label on the host's fleet series, lowercase. It is also the header name and, through the factories, the target id | the host's own units, GPUs and collector age are dropped as another host's |
 | `model`, `gpuDescription` | header text; `lscpu` or `system_profiler`, and the card's own name | cosmetic |
 | `clusters` | only for mixed cores, in core-index order (see [Heterogeneous cores](#heterogeneous-cores)) | the grid's divider sits in the wrong place |
 | `volumes` | the mounts worth a row, each with a role (see [Storage](#storage)) | a missing or meaningless row |
 | `diskDevices` | the physical block devices from `node_disk_read_bytes_total`, never `dm-*` | throughput double-counts or reads zero |
-| `unifiedMemory` | true only for a GPU that serves from system memory (see [GPUs](#gpus)) | memory headline off by the size of a model |
 | `collectorPrefix` | `homelab_` for the fleet collector | no GPUs, units or collector age |
 | `ranksProcesses` | leave the default, true | no process lists |
 
@@ -61,9 +60,9 @@ A Linux host goes through the `linux()` factory, which names the target, the men
 
 ```swift
 public static let homelab3 = linux(
-    id: "homelab-3", address: "192.168.68.75", localPort: 19175,
-    // Why the forward targets this address: what the listener binds.
-    exporterHost: "127.0.0.1",
+    id: "homelab-3",
+    // Why the forward targets this exporter host: what the listener binds.
+    endpoint: ExporterEndpoint(address: "192.168.68.75", localPort: 19175, exporterHost: "127.0.0.1"),
     model: "Ryzen 9 7950X 16C/32T", gpuDescription: "RTX 4090 24 GB",
     volumes: [
         RemoteVolume(mountPoint: "/", name: "Root", role: .system),
@@ -109,7 +108,7 @@ The probe waits for the first process block, then prints everything the panel wo
 | storage rows | `df -B1` | `df` for available space; `diskutil apfs list` for internal container usage |
 | io lifetime | `/sys/block/<dev>/stat`, sectors times 512 | `iostat -I -d disk0`, read and written combined, in MB |
 | network | `/proc/net/netstat` IpExt octets | `netstat -ib` |
-| temperatures | `sensors`, `nvidia-smi` | none published |
+| temperatures | `sensors`, `nvidia-smi` | none on the minis; the Studios' come from fleet-sensors |
 | processes | `top -b -n 1 -o %CPU` and `-o RES` | `top -l 2 -o cpu` |
 
 Then look at it:
@@ -119,7 +118,7 @@ swift run Statsy --render live.png --target homelab-3
 swift run Statsy --render fixture.png --target homelab-3 --fixture Tests/StatsyKitTests/Fixtures/homelab-3.prom
 ```
 
-Check that nothing is cut off and that the frame sits where every other target's does, with the same margin above the header and below the ribbon as a render of strix. An overfull pane pushes the whole frame up instead of clipping, so a header jammed against the top edge is the sign. The fixture render refuses a capture without the host's own collector series, so a host with no fleet collector can only be rendered live.
+Check that nothing is cut off and that the frame sits where every other target's does, with the same margin above the header and below the ribbon as a render of this Mac. An overfull pane pushes the whole frame up instead of clipping, so a header jammed against the top edge is the sign. The fixture render refuses a capture without the host's own collector series, so a host with no fleet collector can only be rendered live.
 
 Finally, measure what watching the host costs it. With the panel pointed there for a minute, difference the CPU time of its `top` and its exporter:
 
@@ -166,6 +165,7 @@ FreeBSD, TrueNAS, Windows or anything else node_exporter runs on needs a new `Re
 | `RemoteMapper.platformWants(_:)` | series only this platform's readers use |
 | `RemoteMapper.osVersion(from:)` | the header's version |
 | `RemotePlatform.topCommand`, `.topDialect` | the streamed `top` and which parser reads it; a new `top` format needs a parser beside `TopParser` and `ProcpsTopParser`, with a `TopDialect` case |
+| `RemotePlatform.gpuMemoryLabel` | what the graphics column calls GPU memory |
 | `RemotePlatform.processMemory` | what the memory list's figure measures, and so its caption |
 
 Write the memory mapping down as a sub-bullet of CLAUDE.md's memory invariant before trusting it, with the tool it was checked against.
@@ -176,7 +176,7 @@ Write the memory mapping down as a sub-bullet of CLAUDE.md's memory invariant be
 
 Discrete cards come from the fleet collector's `homelab_gpu_*` series, keyed on `memory_total_bytes`, and get the fourth column automatically. A host with discrete cards and no collector GPU stage shows no cards; add the stage in the homelab repo.
 
-Set `unifiedMemory: true` only for a GPU that serves from system memory and whose collector stage reports that pool, as strix's amdgpu stage reports GTT. The fold then adds the GPU's memory to the memory headline and draws no column. Never set it because GPU series are present: ai-1 publishes the same series for discrete VRAM.
+A Linux GPU that serves from system memory, such as an APU running models out of the GTT pool, is not supported: `/proc/meminfo` counts that memory in no bucket, and the panel would label the pool VRAM.
 
 An APU with no collector stage, like Legion's Radeon 780M, still reports its temperature through the `amdgpu` hwmon chip, which maps to the GPU sensor cluster. On the Studios, fleet-sensors publishes Apple GPU allocation, wired limit, utilization, power and temperature. Statsy labels this memory SHARED and leaves Darwin's system memory accounting intact.
 
@@ -196,7 +196,7 @@ On M6, `ioreg -p IODeviceTree -n cpus -r -l` identifies cpu0–5 as `E`, cpu6–
 
 ### Storage
 
-Each volume needs a capacity source: `node_filesystem_*` for the mount, or the collector's `homelab_storage_*` as a fallback for autofs mounts that only appear when something touches them. Roles decide colour and whether a row counts toward the headline; `.network` rows are drawn but never counted, so a roomy NAS cannot hide a full NVMe. Leave out a hard NFS mount that nothing stats: strix's coldstore has no capacity series at all, and no safe way to get one. Names must be unique within a target.
+Each volume needs a capacity source: `node_filesystem_*` for the mount, or the collector's `homelab_storage_*` as a fallback for autofs mounts that only appear when something touches them. Roles decide colour and whether a row counts toward the headline; `.network` rows are drawn but never counted, so a roomy NAS cannot hide a full NVMe. Leave out a hard NFS mount that nothing stats: such a mount has no capacity series, and statting it to get one can wedge the collector. Names must be unique within a target.
 
 `diskDevices` lists every physical disk that holds a declared local volume (homelab-1 sums two NVMe drives). Never list `dm-*` mappers, which repeat their underlying disk's traffic.
 

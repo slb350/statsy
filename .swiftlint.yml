@@ -1,2 +1,6 @@
 excluded:
   - .build
+
+# Comments are prose and are never wrapped to a column.
+line_length:
+  ignores_comments: true

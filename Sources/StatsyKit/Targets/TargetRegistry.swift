@@ -23,24 +23,6 @@ public enum TargetRegistry {
         diskDevices: ["nvme0n1"]
     )
 
-    public static let strix = linux(
-        id: "strix",
-        // Same shape as ai-1: the exporter binds its LAN address and UFW keeps
-        // it narrow, so the tunnel lands on it from inside.
-        endpoint: ExporterEndpoint(address: "192.168.68.63", localPort: 19163, exporterHost: "192.168.68.63"),
-        model: "Ryzen AI Max 395 16C/32T", gpuDescription: "Radeon 8060S 128 GB (unified)",
-        volumes: [
-            RemoteVolume(mountPoint: "/", name: "Root", role: .system)
-            // /mnt/coldstore (NFS from BabyNas) is deliberately absent: the
-            // fleet's contract checks its presence but never stats it — a
-            // stalled hard mount would wedge the collector — and node_exporter
-            // publishes no capacity for it either, so no safe source can ever
-            // fill the row.
-        ],
-        diskDevices: ["nvme0n1"],
-        unifiedMemory: true
-    )
-
     public static let homelab1 = linux(
         id: "homelab-1",
         // The native exporter retains the LAN binding after the OS rebuild.
@@ -85,8 +67,7 @@ public enum TargetRegistry {
     private static func linux(
         id: String, endpoint: ExporterEndpoint,
         model: String, gpuDescription: String? = nil, volumes: [RemoteVolume],
-        diskDevices: [String], unifiedMemory: Bool = false,
-        disabledCollectors: Set<String> = []
+        diskDevices: [String], disabledCollectors: Set<String> = []
     ) -> Target {
         Target(
             id: id,
@@ -97,7 +78,7 @@ public enum TargetRegistry {
                     exporterHost: endpoint.exporterHost, localPort: endpoint.localPort,
                     hostName: id, model: model, gpuDescription: gpuDescription,
                     volumes: volumes, diskDevices: diskDevices,
-                    unifiedMemory: unifiedMemory, disabledCollectors: disabledCollectors
+                    disabledCollectors: disabledCollectors
                 )
             )
         )
@@ -194,7 +175,7 @@ public enum TargetRegistry {
     }
 
     public static let all: [Target] = [
-        local, homelabAI1, strix, homelab1, homelabLegion, macMini2, macMini3, macMiniM6, macStudio, macStudio2
+        local, homelabAI1, homelab1, homelabLegion, macMini2, macMini3, macMiniM6, macStudio, macStudio2
     ]
 
     public static func target(id: String) -> Target? {

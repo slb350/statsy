@@ -78,6 +78,14 @@ public enum RemotePlatform: Sendable, Equatable {
         case .macOS: "macOS"
         }
     }
+
+    /// What the graphics column calls GPU memory.
+    var gpuMemoryLabel: String {
+        switch self {
+        case .linux: "VRAM"
+        case .macOS: "SHARED"
+        }
+    }
 }
 
 /// Everything needed to reach a host's node_exporter and read it correctly.
@@ -120,20 +128,10 @@ public struct RemoteTarget: Sendable, Equatable {
     /// no GPUs and no services, with nothing reporting why.
     public let collectorPrefix: String
 
-    /// Whether the GPU draws from system memory rather than its own VRAM.
-    ///
-    /// A unified-memory host serves models out of the GTT pool, which
-    /// `/proc/meminfo` reports in no bucket at all: with 89 GiB of model
-    /// resident, the buckets read 7 GiB in use. Declared rather than inferred
-    /// from a series' presence, because homelab-ai-1 publishes GPU memory
-    /// figures too — discrete VRAM its own card already accounts for.
-    public let unifiedMemory: Bool
-
     /// Whether the panel streams `top` from this host to rank its processes.
     ///
     /// node_exporter publishes no per-process series, so the lists come over
-    /// a second SSH session instead. Declared, like `unifiedMemory`, and
-    /// carried into `MachineInfo.ranksProcesses`, which is all the views ask.
+    /// a second SSH session instead. The declaration is carried into `MachineInfo.ranksProcesses`, which is all the views ask.
     public let ranksProcesses: Bool
 
     /// Collectors deliberately disabled on this host. Requesting even one
@@ -151,7 +149,7 @@ public struct RemoteTarget: Sendable, Equatable {
         hostName: String, model: String, gpuDescription: String? = nil,
         clusters: [CPUCluster] = [],
         volumes: [RemoteVolume], diskDevices: [String],
-        collectorPrefix: String = "homelab_", unifiedMemory: Bool = false,
+        collectorPrefix: String = "homelab_",
         ranksProcesses: Bool = true, disabledCollectors: Set<String> = []
     ) {
         self.sshUser = sshUser
@@ -167,7 +165,6 @@ public struct RemoteTarget: Sendable, Equatable {
         self.volumes = volumes
         self.diskDevices = diskDevices
         self.collectorPrefix = collectorPrefix
-        self.unifiedMemory = unifiedMemory
         self.ranksProcesses = ranksProcesses
         self.disabledCollectors = disabledCollectors
     }

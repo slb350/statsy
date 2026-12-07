@@ -12,8 +12,7 @@ struct CPUPane: View {
                 value: Format.percent(cpu.busy),
                 color: Theme.purple,
                 captionLabel: "Load",
-                caption: loadAverage,
-                secondary: gpuUtilization
+                caption: loadAverage
             )
 
             VStack(alignment: .leading, spacing: 4) {
@@ -54,19 +53,6 @@ struct CPUPane: View {
                 }
             }
         }
-    }
-
-    /// The unified GPU's utilisation, riding beside the CPU figure because
-    /// the machine has no GPU pane of its own. Yellow, the memory channel's
-    /// colour: on this host the GPU's memory is that channel.
-    private var gpuUtilization: HeroNumber.Secondary? {
-        guard snapshot.showsInlineGPUUtilization, let gpu = snapshot.gpus.first
-        else { return nil }
-        return .init(
-            label: "GPU",
-            value: Format.percent(gpu.utilization, decimals: 0),
-            color: Theme.yellow
-        )
     }
 
     private var loadAverage: String {

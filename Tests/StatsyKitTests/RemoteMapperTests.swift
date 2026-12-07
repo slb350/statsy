@@ -117,6 +117,23 @@ struct RemoteMapperTests {
         #expect(memory.inUse == memory.active + memory.wired + memory.compressed)
     }
 
+    @Test("anonymous and shared pages are active, kernel memory is wired")
+    func linuxBuckets() throws {
+        func value(_ name: String) throws -> UInt64 {
+            UInt64(try #require(Self.metrics.value("node_memory_\(name)_bytes")))
+        }
+        let memory = mapped().memory
+        #expect(memory.active == (try value("AnonPages")) + (try value("Shmem")))
+        let kernel = ["SUnreclaim", "KernelStack", "PageTables", "Percpu"]
+        #expect(memory.wired == (try kernel.map(value).reduce(0, +)))
+        #expect(memory.total == (try value("MemTotal")))
+    }
+
+    @Test("a value no byte total can hold reads as zero", arguments: [-1.0, .nan, .infinity])
+    func unholdableBytes(value: Double) {
+        #expect(RemoteMapper.bytes(value) == 0)
+    }
+
     @Test("page cache is reclaimable, not pressure")
     func cacheIsNotPressure() {
         let memory = mapped().memory
@@ -138,13 +155,6 @@ struct RemoteMapperTests {
         #expect(memory.swapTotal > 8_000_000_000)
         // Nothing is swapped out on this host, which is the point of checking.
         #expect(memory.swapUsed < 1 << 20)
-    }
-
-    @Test("a discrete host folds no GPU memory into the system totals")
-    func noUnifiedFold() {
-        let memory = mapped().memory
-        #expect(memory.gpuShared == 0)
-        #expect(memory.inUse == memory.active + memory.wired + memory.compressed)
     }
 
     // MARK: - Storage
@@ -286,9 +296,6 @@ struct RemoteMapperTests {
         #expect(machine.summary.contains("3 × RTX 3080 20 GB".uppercased()))
         // MemTotal, not the 128 GiB on the invoice.
         #expect(machine.memoryBytes > 120 << 30)
-        // Discrete cards: the declaration stays false even though the fixture
-        // carries GPU memory figures.
-        #expect(!machine.unifiedMemory)
     }
 
     @Test("reads host-wide traffic, since the netdev collector is failing")

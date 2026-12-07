@@ -1,13 +1,11 @@
 import Foundation
 
-/// One GPU, as the fleet collector reports it: nvidia-smi, a cached discrete
-/// amdgpu sample, or the unified-memory amdgpu sysfs contract.
+/// One GPU, as the fleet collector reports it: nvidia-smi or a cached discrete amdgpu sample.
 ///
 /// On a remote Apple GPU, fleet-sensors reports the allocation and wired limit.
 /// The local sampler does not collect a GPU reading.
 public struct GPUReading: Sendable, Equatable, Identifiable {
-    /// The collector's `gpu` label — the device index for nvidia-smi and the
-    /// amdgpu stage alike.
+    /// The collector's `gpu` label, the device index.
     public let id: Int
     public let utilization: Double
     public let memoryUsed: UInt64
@@ -15,8 +13,7 @@ public struct GPUReading: Sendable, Equatable, Identifiable {
     public let watts: Double
     public let wattLimit: Double
     public let celsius: Double
-    /// What the memory figures are called on this card: `VRAM` on a discrete
-    /// card, `GTT` on the Strix APU, or `SHARED` on an Apple GPU.
+    /// What the memory figures are called on this card: `VRAM` on a discrete card or `SHARED` on an Apple GPU.
     public let memoryLabel: String
 
     public var memoryFraction: Double {
@@ -27,8 +24,7 @@ public struct GPUReading: Sendable, Equatable, Identifiable {
         wattLimit == 0 ? 0 : watts / wattLimit
     }
 
-    /// Draw against the card's limit. amdgpu publishes no cap, so a card
-    /// without one shows its draw alone rather than against a limit of zero.
+    /// Draw against the card's limit. Not every GPU publishes a cap, so a card without one shows its draw alone rather than against a limit of zero.
     public var powerDescription: String {
         let draw = Format.decimal(watts, decimals: 0)
         return wattLimit > 0 ? "\(draw) / \(Format.decimal(wattLimit, decimals: 0)) W" : "\(draw) W"

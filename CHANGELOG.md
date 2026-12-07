@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-07 — strix retired
+
+`strix` is gone from the Target menu, probe and renderer. A saved `strix` selection falls back to This Mac. It was the only target with a GPU serving from unified memory on Linux, so that path went with it: the `unifiedMemory` declaration, the GPU segment in the memory bar, the GPU figure beside the processor percentage and the `GTT` label. Its fixture and test suite are deleted; the uncapped-power check moved to `GPUReadingTests`, and the other checks only that suite made are now pinned against the remaining hosts. SwiftLint's line length no longer applies to comments. 189 tests pass.
+
 ## 2026-12-05 — Second Mac Studio
 
 Select `mac-studio-2` in the Target menu for the M5 Ultra at `192.168.70.251`. Statsy uses its own SSH forward on port 19351. The installed panel showed CPU and GPU temperatures, shared GPU allocation, both NAS mounts, ranked processes and three of four tracked jobs active with oMLX stopped.

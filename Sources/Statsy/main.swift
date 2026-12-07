@@ -75,8 +75,7 @@ if arguments.contains("--render") {
         let samples = mapper.samples(from: text)
         // The capture must belong to the host it is named after: a scrape of
         // one host rendered under another's target would apply that target's
-        // decisions (the unified-memory fold, the volumes) to the wrong
-        // numbers — a confident wrong answer, so refuse it.
+        // decisions (the core clusters, the volumes) to the wrong numbers — a confident wrong answer, so refuse it.
         guard samples.contains(where: {
             $0.name.hasPrefix(remote.collectorPrefix)
                 && $0.labels["asset_host"] == remote.hostName

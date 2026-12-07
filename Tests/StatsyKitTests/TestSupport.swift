@@ -11,7 +11,7 @@ enum Fixtures {
 
 extension RemoteTarget {
     /// This target with one declaration changed and every other field kept.
-    func replacing(collectorPrefix: String? = nil, unifiedMemory: Bool? = nil) -> RemoteTarget {
+    func replacing(collectorPrefix: String? = nil) -> RemoteTarget {
         RemoteTarget(
             sshUser: sshUser, sshHost: sshHost,
             exporterHost: exporterHost, exporterPort: exporterPort, localPort: localPort,
@@ -19,7 +19,6 @@ extension RemoteTarget {
             gpuDescription: gpuDescription, clusters: clusters,
             volumes: volumes, diskDevices: diskDevices,
             collectorPrefix: collectorPrefix ?? self.collectorPrefix,
-            unifiedMemory: unifiedMemory ?? self.unifiedMemory,
             ranksProcesses: ranksProcesses, disabledCollectors: disabledCollectors
         )
     }
