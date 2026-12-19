@@ -122,7 +122,7 @@ container's block counts, so `/`, `/System/Volumes/Data` and
 
 ## Cost
 
-The panel refreshes at 1 Hz for about 1.2% of one core. Its `top` child costs more, around 9.5% of a core with 1,760 processes running, because `top` walks every process on each sample. Temperatures sample every five seconds instead: reading all 130 SMC sensors takes 17 ms of blocked hardware wait, and they move far more slowly than that.
+The panel refreshes at 1 Hz for about 1.2% of one core. Its local `top` child samples every 15 seconds, not every 2: `top` walks every process on each sample, so lowering `-n`, adding `-F` or hiding columns does not reduce its ~115ms per sample. At 2s that was ~6% of a core; at 15s it is ~0.8% (`python3 scripts/eval-top-cost.py` repeats the measurement). Temperatures sample every five seconds instead: reading all 130 SMC sensors takes 17 ms of blocked hardware wait, and they move far more slowly than that.
 
 A remote target is polled every two seconds rather than every second, because the scrape lands on the machine being measured and the budget applies there as well. Each scrape asks node_exporter for only the collectors the panel reads, and filesystem capacity, which stats every NFS mount, is read every 30 seconds. The streamed `top` costs the host 0.86% of a core on ai-1 and 4.2% on an M1 mini.
 

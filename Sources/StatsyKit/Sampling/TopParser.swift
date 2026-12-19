@@ -121,6 +121,7 @@ public struct TopStreamParser: Sendable {
     private let dialect: TopDialect
     private var layout: Layout?
     private var rows: [ProcessSample] = []
+    private var expectedRows: Int?
     private var blocksSeen = 0
 
     /// `top`'s first block reports lifetime-average CPU rather than an interval
@@ -136,6 +137,17 @@ public struct TopStreamParser: Sendable {
 
     /// Feeds one line in. Returns a completed block when one ends.
     public mutating func consume(_ line: String) -> [ProcessSample]? {
+        // Darwin top's global header opens the next sample without a blank
+        // line after the previous table. Its process count also tells us when
+        // the current table is complete, so a block lands at the sample that
+        // produced it instead of one interval later when the next header
+        // arrives. Falling back to the blank/header flush below handles a
+        // count that does not match, such as a truncated `-n` table.
+        if dialect == .darwin, let expected = expectedProcessCount(line) {
+            let finished = rows.isEmpty ? nil : flush()
+            expectedRows = expected
+            return finished
+        }
         if let newLayout = header(line) {
             let finished = flush()
             layout = newLayout
@@ -148,8 +160,18 @@ public struct TopStreamParser: Sendable {
         case .darwin(let columns): TopParser.row(line, layout: columns)
         case .procps(let columns): ProcpsTopParser.row(line, layout: columns)
         }
-        if let sample { rows.append(sample) }
+        if let sample {
+            rows.append(sample)
+            if let expectedRows, rows.count >= expectedRows { return flush() }
+        }
         return nil
+    }
+
+    /// Reads `Processes: 931 total, ...` from the Darwin block header.
+    private func expectedProcessCount(_ line: String) -> Int? {
+        guard line.hasPrefix("Processes: ") else { return nil }
+        let digits = line.dropFirst("Processes: ".count).prefix(while: \.isNumber)
+        return digits.isEmpty ? nil : Int(digits)
     }
 
     private func header(_ line: String) -> Layout? {
@@ -163,6 +185,7 @@ public struct TopStreamParser: Sendable {
         guard !rows.isEmpty else { return nil }
         let block = rows
         rows = []
+        expectedRows = nil
         blocksSeen += 1
         if skipFirstBlock, blocksSeen == 1 { return nil }
         return block

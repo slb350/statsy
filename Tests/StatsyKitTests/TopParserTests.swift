@@ -108,6 +108,28 @@ struct TopStreamParserTests {
         #expect(blocks[1].map(\.name) == ["kernel_task"])
     }
 
+    @Test("emits a Darwin block as soon as its advertised process count is reached")
+    func flushesAtAdvertisedCount() {
+        var parser = TopStreamParser(skipFirstBlock: false)
+        #expect(parser.consume("Processes: 2 total, 0 running") == nil)
+        #expect(parser.consume(Fixture.header) == nil)
+        #expect(parser.consume(Fixture.safari) == nil)
+        let block = parser.consume(Fixture.window)
+        #expect(block?.map(\.name) == ["Safari", "WindowServer"])
+    }
+
+    @Test("still discards the count-flushed first block")
+    func countFlushStillSkipsFirstBlock() {
+        var parser = TopStreamParser(skipFirstBlock: true)
+        #expect(parser.consume("Processes: 1 total, 0 running") == nil)
+        #expect(parser.consume(Fixture.header) == nil)
+        #expect(parser.consume(Fixture.safari) == nil)
+        #expect(parser.consume("Processes: 1 total, 0 running") == nil)
+        #expect(parser.consume(Fixture.header) == nil)
+        let block = parser.consume(Fixture.window)
+        #expect(block?.map(\.name) == ["WindowServer"])
+    }
+
     @Test("treats a new header as the end of the previous block")
     func headerEndsPreviousBlock() {
         var parser = TopStreamParser(skipFirstBlock: false)

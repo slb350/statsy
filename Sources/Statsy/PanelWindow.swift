@@ -15,10 +15,11 @@ final class PanelWindow {
     nonisolated(unsafe) private var duckLoop: Task<Void, Never>?
     private let model: PanelModel
 
-    /// Matches `TopProcessSource`'s interval rather than the 1s snapshot poll.
-    /// A window-list read costs ~0.36ms, so this is 0.02% of a core and cost is
-    /// not what sets the interval; it bounds how long an alert can stay buried,
-    /// and 2s is short enough not to be noticed while reaching for the mouse.
+    /// Independent of both the 1s snapshot poll and the slower process
+    /// stream. A window-list read costs ~0.36ms, so this is 0.02% of a core
+    /// and cost is not what sets the interval; it bounds how long an alert can
+    /// stay buried, and 2s is short enough not to be noticed while reaching
+    /// for the mouse.
     private static let duckInterval: Duration = .seconds(2)
 
     init(model: PanelModel) {

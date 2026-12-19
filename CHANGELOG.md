@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-19 — cheaper local process stream
+
+The local `top` child now samples every 15 seconds instead of every 2, taking it from ~6% of a core to ~0.8% around 900 processes. `top` walks every process on each sample, so `-n 50`, `-F` and fewer columns did not reduce its cost; only the cadence does. The first process block still lands after the first 15s interval, and `settledSample` now allows 30s for it. `scripts/eval-top-cost.py` repeats the measurement. Remote Macs keep their 2s stream. 193 tests pass.
+
 ## 2026-12-07 — strix retired
 
 `strix` is gone from the Target menu, probe and renderer. A saved `strix` selection falls back to This Mac. It was the only target with a GPU serving from unified memory on Linux, so that path went with it: the `unifiedMemory` declaration, the GPU segment in the memory bar, the GPU figure beside the processor percentage and the `GTT` label. Its fixture and test suite are deleted; the uncapped-power check moved to `GPUReadingTests`, and the other checks only that suite made are now pinned against the remaining hosts. SwiftLint's line length no longer applies to comments. 189 tests pass.

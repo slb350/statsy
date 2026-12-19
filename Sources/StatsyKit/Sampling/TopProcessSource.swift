@@ -22,12 +22,20 @@ public protocol ProcessSource: Sendable {
 /// Replacing this with a privileged XPC helper later means conforming that
 /// helper to `ProcessSource`; nothing above this layer changes.
 public actor TopProcessSource: ProcessSource {
+    /// Seconds between local process blocks.
+    ///
+    /// One block costs ~115ms of `top` CPU here regardless of `-n` (50 or
+    /// 9999), `-F`, `-c`, `-R` or the displayed columns: `top` walks every
+    /// process on each sample. At the original 2s that was ~6% of a core;
+    /// 15s brings it under 1% with room for the machine being busier.
+    public static let defaultInterval = 15
+
     private let interval: Int
     private var process: Process?
     private var reader: Task<Void, Never>?
     private var samples: [ProcessSample] = []
 
-    public init(interval: Int = 2) {
+    public init(interval: Int = TopProcessSource.defaultInterval) {
         self.interval = interval
     }
 
@@ -35,7 +43,8 @@ public actor TopProcessSource: ProcessSource {
 
     /// `top`'s arguments: every process (ranking by memory needs the whole
     /// list, not just the head of the CPU ordering), four columns, a block
-    /// every `interval` seconds. A remote Mac streams exactly these.
+    /// every `interval` seconds. Remote Macs use the same arguments at their
+    /// own 2s cadence.
     static func arguments(interval: Int) -> [String] {
         ["-l", "0", "-s", "\(interval)", "-stats", "pid,command,cpu,mem", "-n", "9999"]
     }

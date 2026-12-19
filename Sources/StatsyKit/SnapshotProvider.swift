@@ -38,8 +38,10 @@ public extension SnapshotProvider {
     ///
     /// `top` discards its first block, so on any target that ranks processes
     /// the lists land a sample or two after everything else, and a one-shot
-    /// reading would always show them empty.
-    func settledSample(timeout: Duration = .seconds(12)) async -> Snapshot {
+    /// reading would always show them empty. The local stream's next block is
+    /// up to 15s away, so the default bound covers that plus the other
+    /// samplers.
+    func settledSample(timeout: Duration = .seconds(30)) async -> Snapshot {
         var snapshot = await primedSample()
         let clock = ContinuousClock()
         let deadline = clock.now + timeout

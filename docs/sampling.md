@@ -17,7 +17,7 @@ Every figure below was verified against the system tool named beside it.
 | Disk throughput | IOKit `IOBlockStorageDriver` → `Statistics` | `iostat` |
 | Temperatures, fans | IOKit `AppleSMC` | Stats.app `smc` |
 | Network | IF-MIB `IFMIB_IFDATA`/`IFDATA_GENERAL` | `netstat -ib` |
-| Processes | streamed `/usr/bin/top` | itself |
+| Processes | streamed `/usr/bin/top`, every 15s locally | itself |
 | Uptime | `kern.boottime` | `uptime` |
 
 ## The five traps
@@ -74,6 +74,16 @@ Despite declaring `if_data64`, it reported 27 MB for an interface that has
 carried 34 GB — the value modulo 2^32. `getifaddrs` is worse (32-bit by
 declaration). The IF-MIB returns true 64-bit counters: 32.2 GiB in / 12.6 GiB
 out, matching `netstat -ib`.
+
+## Process sampling cost
+
+`top` walks every process on each sample to rank them, so its cost is set by
+how often it samples, not by how many rows it prints. Measured here around 900
+processes: the old `-s 2 -n 9999` stream cost 6.1% of a core, `-s 2 -n 50` cost
+6.2%, `-s 2 -F` cost 6.8%, `-s 10` cost 1.3%, `-s 12` cost 1.0% and `-s 15`
+cost 0.77%. The local stream therefore samples every 15 seconds
+(`TopProcessSource.defaultInterval`). Remote Macs keep their 2s cadence.
+`scripts/eval-top-cost.py` repeats the comparison on the current machine.
 
 ## Why storage has no process list
 
