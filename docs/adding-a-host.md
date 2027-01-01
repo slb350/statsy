@@ -178,7 +178,7 @@ Discrete cards come from the fleet collector's `homelab_gpu_*` series, keyed on 
 
 Set `usesGTT: true` for a Linux APU whose GPU pages fall outside the usual memory buckets. Statsy adds the host’s `gpu_memory_used_bytes` to memory in use, labels the pool GTT in the probe and shows GPU load next to CPU load. Keep this off for discrete cards and Darwin.
 
-Strix uses `steve@192.168.68.74` and local port 19174. The forward must land on `192.168.68.74:9100`, the wired address the exporter accepts from Strix itself. Root on `nvme0n1` is the only volume. The five-second fleet-sensors sample supplies Radeon readings, including allocation and a configured ceiling that can exceed RAM. The minute collector tracks worker readiness. See `~/dev/homelab/hosts/strix/monitoring/README.md` for the current contract.
+Strix uses `steve@strix.local` and local port 19174. SSH follows the trusted mDNS name across DHCP changes. The forward must land on `192.168.68.74:9100`, the wired address the exporter accepts from Strix itself. Root on `nvme0n1` is the only volume. The five-second fleet-sensors sample supplies Radeon readings, including allocation and a configured ceiling that can exceed RAM. The minute collector tracks worker readiness. See `~/dev/homelab/hosts/strix/monitoring/README.md` for the current contract.
 
 An APU with no collector stage, like Legion's Radeon 780M, still reports its temperature through the `amdgpu` hwmon chip, which maps to the GPU sensor cluster. On the Studios, fleet-sensors publishes Apple GPU allocation, wired limit, utilization, power and temperature. Statsy labels this memory SHARED and leaves Darwin's system memory accounting intact.
 

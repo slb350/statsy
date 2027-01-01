@@ -2,7 +2,7 @@
 
 ## 2027-01-01 — Strix returns
 
-Statsy Menu and the panel recognize `strix` again at its new wired address. The panel shows Radeon 8060S load beside CPU load, counts shared GPU allocations in memory use and tracks the worker health checks. The probe and renderer accept `--target strix` again.
+Statsy Menu and the panel recognize `strix` again. Both SSH sessions use `strix.local`, and the exporter forward lands on the dedicated wired address. The panel shows Radeon 8060S load beside CPU load, counts shared GPU allocations in memory use and tracks the worker health checks. The probe and renderer accept `--target strix` again.
 
 ## 2026-12-19 — cheaper local process stream
 

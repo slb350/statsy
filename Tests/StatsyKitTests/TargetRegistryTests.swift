@@ -87,7 +87,7 @@ struct TargetRegistryTests {
 
     @Test("each new host forwards to where its exporter listens", arguments: [
         (TargetRegistry.homelab1, "steve@192.168.68.73", "192.168.68.73", RemotePlatform.linux),
-        (TargetRegistry.strix, "steve@192.168.68.74", "192.168.68.74", .linux),
+        (TargetRegistry.strix, "steve@strix.local", "192.168.68.74", .linux),
         (TargetRegistry.homelabLegion, "steve@192.168.68.72", "127.0.0.1", .linux),
         (TargetRegistry.macMini2, "stephenbrandon@192.168.68.82", "127.0.0.1", .macOS),
         (TargetRegistry.macMini3, "stephenbrandon@192.168.68.84", "127.0.0.1", .macOS),

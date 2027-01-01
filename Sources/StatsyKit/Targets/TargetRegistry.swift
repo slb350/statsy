@@ -25,8 +25,9 @@ public enum TargetRegistry {
 
     public static let strix = linux(
         id: "strix",
-        // The exporter only accepts Legion and the host's own wired address.
-        endpoint: ExporterEndpoint(address: "192.168.68.74", localPort: 19174, exporterHost: "192.168.68.74"),
+        // SSH follows the trusted mDNS name across DHCP changes. The exporter
+        // binds a separate, stable wired address for monitoring.
+        endpoint: ExporterEndpoint(address: "strix.local", localPort: 19174, exporterHost: "192.168.68.74"),
         model: "Ryzen AI Max+ 395 16C/32T", gpuDescription: "Radeon 8060S (unified)",
         volumes: [RemoteVolume(mountPoint: "/", name: "Root", role: .system)],
         diskDevices: ["nvme0n1"],
