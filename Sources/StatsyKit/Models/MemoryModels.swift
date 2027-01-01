@@ -30,6 +30,9 @@ public struct MemoryMetrics: Sendable, Equatable {
     public let wired: UInt64
     public let compressed: UInt64
     public let active: UInt64
+    /// GTT allocations omitted by the Linux RAM buckets. Zero for discrete
+    /// VRAM and for Darwin, which already accounts for GPU allocations.
+    public let gpuShared: UInt64
     public let reclaimable: UInt64
     public let free: UInt64
     public let swapUsed: UInt64
@@ -40,7 +43,7 @@ public struct MemoryMetrics: Sendable, Equatable {
 
     public init(
         total: UInt64, inUse: UInt64, wired: UInt64, compressed: UInt64,
-        active: UInt64,
+        active: UInt64, gpuShared: UInt64 = 0,
         reclaimable: UInt64, free: UInt64, swapUsed: UInt64, swapTotal: UInt64
     ) {
         self.total = total
@@ -48,6 +51,7 @@ public struct MemoryMetrics: Sendable, Equatable {
         self.wired = wired
         self.compressed = compressed
         self.active = active
+        self.gpuShared = gpuShared
         self.reclaimable = reclaimable
         self.free = free
         self.swapUsed = swapUsed
@@ -55,7 +59,7 @@ public struct MemoryMetrics: Sendable, Equatable {
     }
 
     public static let zero = MemoryMetrics(
-        total: 0, inUse: 0, wired: 0, compressed: 0, active: 0,
+        total: 0, inUse: 0, wired: 0, compressed: 0, active: 0, gpuShared: 0,
         reclaimable: 0, free: 0, swapUsed: 0, swapTotal: 0
     )
 }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2027-01-01 — Strix returns
+
+Statsy Menu and the panel recognize `strix` again at its new wired address. The panel shows Radeon 8060S load beside CPU load, counts shared GPU allocations in memory use and tracks the worker health checks. The probe and renderer accept `--target strix` again.
+
 ## 2026-12-19 — cheaper local process stream
 
 The local `top` child now samples every 15 seconds instead of every 2, taking it from ~6% of a core to ~0.8% around 900 processes. `top` walks every process on each sample, so `-n 50`, `-F` and fewer columns did not reduce its cost; only the cadence does. The first process block still lands after the first 15s interval, and `settledSample` now allows 30s for it. `scripts/eval-top-cost.py` repeats the measurement. Remote Macs keep their 2s stream. 193 tests pass.

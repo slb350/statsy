@@ -4,6 +4,13 @@ import Testing
 
 @Suite("Target menu presentation")
 struct TargetPresentationTests {
+    @Test("Strix can be selected in the menu and resolved by the panel")
+    func strix() throws {
+        let target = try TargetRegistry.target(from: ["--target", "strix"], default: TargetRegistry.local)
+        let presentation = TargetMenuPresentation(selected: target)
+        #expect(presentation.items.filter(\.isSelected).map(\.title) == ["strix"])
+    }
+
     @Test("names the current target in the submenu title")
     func title() {
         let presentation = TargetMenuPresentation(selected: TargetRegistry.homelabAI1)

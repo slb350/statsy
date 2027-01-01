@@ -165,7 +165,7 @@ FreeBSD, TrueNAS, Windows or anything else node_exporter runs on needs a new `Re
 | `RemoteMapper.platformWants(_:)` | series only this platform's readers use |
 | `RemoteMapper.osVersion(from:)` | the header's version |
 | `RemotePlatform.topCommand`, `.topDialect` | the streamed `top` and which parser reads it; a new `top` format needs a parser beside `TopParser` and `ProcpsTopParser`, with a `TopDialect` case |
-| `RemotePlatform.gpuMemoryLabel` | what the graphics column calls GPU memory |
+| `RemoteTarget.gpuMemoryLabel` | what the graphics column calls GPU memory |
 | `RemotePlatform.processMemory` | what the memory list's figure measures, and so its caption |
 
 Write the memory mapping down as a sub-bullet of CLAUDE.md's memory invariant before trusting it, with the tool it was checked against.
@@ -176,7 +176,9 @@ Write the memory mapping down as a sub-bullet of CLAUDE.md's memory invariant be
 
 Discrete cards come from the fleet collector's `homelab_gpu_*` series, keyed on `memory_total_bytes`, and get the fourth column automatically. A host with discrete cards and no collector GPU stage shows no cards; add the stage in the homelab repo.
 
-A Linux GPU that serves from system memory, such as an APU running models out of the GTT pool, is not supported: `/proc/meminfo` counts that memory in no bucket, and the panel would label the pool VRAM.
+Set `usesGTT: true` for a Linux APU whose GPU pages fall outside the usual memory buckets. Statsy adds the host’s `gpu_memory_used_bytes` to memory in use, labels the pool GTT in the probe and shows GPU load next to CPU load. Keep this off for discrete cards and Darwin.
+
+Strix uses `steve@192.168.68.74` and local port 19174. The forward must land on `192.168.68.74:9100`, the wired address the exporter accepts from Strix itself. Root on `nvme0n1` is the only volume. The five-second fleet-sensors sample supplies Radeon readings, including allocation and a configured ceiling that can exceed RAM. The minute collector tracks worker readiness. See `~/dev/homelab/hosts/strix/monitoring/README.md` for the current contract.
 
 An APU with no collector stage, like Legion's Radeon 780M, still reports its temperature through the `amdgpu` hwmon chip, which maps to the GPU sensor cluster. On the Studios, fleet-sensors publishes Apple GPU allocation, wired limit, utilization, power and temperature. Statsy labels this memory SHARED and leaves Darwin's system memory accounting intact.
 

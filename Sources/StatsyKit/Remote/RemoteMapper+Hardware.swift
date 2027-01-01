@@ -114,7 +114,7 @@ extension RemoteMapper {
                 watts: watts[key] ?? 0,
                 wattLimit: limits[key] ?? 0,
                 celsius: temperatures[key] ?? 0,
-                memoryLabel: target.platform.gpuMemoryLabel
+                memoryLabel: target.gpuMemoryLabel
             )
         }
         .sorted { $0.id < $1.id }

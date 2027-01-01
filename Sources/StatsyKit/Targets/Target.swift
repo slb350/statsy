@@ -78,14 +78,6 @@ public enum RemotePlatform: Sendable, Equatable {
         case .macOS: "macOS"
         }
     }
-
-    /// What the graphics column calls GPU memory.
-    var gpuMemoryLabel: String {
-        switch self {
-        case .linux: "VRAM"
-        case .macOS: "SHARED"
-        }
-    }
 }
 
 /// Everything needed to reach a host's node_exporter and read it correctly.
@@ -128,10 +120,21 @@ public struct RemoteTarget: Sendable, Equatable {
     /// no GPUs and no services, with nothing reporting why.
     public let collectorPrefix: String
 
+    /// Only Linux APUs whose GTT allocations fall outside the usual RAM buckets.
+    public let usesGTT: Bool
+
+    var gpuMemoryLabel: String {
+        switch platform {
+        case .linux: usesGTT ? "GTT" : "VRAM"
+        case .macOS: "SHARED"
+        }
+    }
+
     /// Whether the panel streams `top` from this host to rank its processes.
     ///
     /// node_exporter publishes no per-process series, so the lists come over
-    /// a second SSH session instead. The declaration is carried into `MachineInfo.ranksProcesses`, which is all the views ask.
+    /// a second SSH session instead. Declared, like `usesGTT`, and
+    /// carried into `MachineInfo.ranksProcesses`, which is all the views ask.
     public let ranksProcesses: Bool
 
     /// Collectors deliberately disabled on this host. Requesting even one
@@ -149,7 +152,7 @@ public struct RemoteTarget: Sendable, Equatable {
         hostName: String, model: String, gpuDescription: String? = nil,
         clusters: [CPUCluster] = [],
         volumes: [RemoteVolume], diskDevices: [String],
-        collectorPrefix: String = "homelab_",
+        collectorPrefix: String = "homelab_", usesGTT: Bool = false,
         ranksProcesses: Bool = true, disabledCollectors: Set<String> = []
     ) {
         self.sshUser = sshUser
@@ -165,6 +168,7 @@ public struct RemoteTarget: Sendable, Equatable {
         self.volumes = volumes
         self.diskDevices = diskDevices
         self.collectorPrefix = collectorPrefix
+        self.usesGTT = platform == .linux && usesGTT
         self.ranksProcesses = ranksProcesses
         self.disabledCollectors = disabledCollectors
     }

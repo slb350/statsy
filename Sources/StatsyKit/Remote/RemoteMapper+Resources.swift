@@ -44,14 +44,15 @@ extension RemoteMapper {
         }
     }
 
-    /// Linux memory, expressed in the same four buckets the panel shows.
+    /// Linux memory, including GPU allocations outside the usual buckets.
     ///
-    /// `In use = active + wired + compressed` holds here exactly as it does on
-    /// macOS; only the contents of each bucket are platform-specific. Anonymous
-    /// and shared pages are what a process actually occupies, unreclaimable
+    /// Anonymous and shared pages are what a process actually occupies, unreclaimable
     /// kernel memory is the closest thing Linux has to wired, and zswap is its
     /// compressor. Page cache is reported as reclaimable so an 80 GiB model
     /// sitting in cache does not read as memory pressure.
+    ///
+    /// On a unified-memory target, GPU-held memory joins in use as its own
+    /// category, because no /proc/meminfo bucket contains it.
     func linuxMemory(from metrics: MetricSet) -> MemoryMetrics {
         func value(_ name: String) -> UInt64 {
             metrics.value("node_memory_\(name)_bytes").map(Self.bytes) ?? 0
@@ -71,12 +72,20 @@ extension RemoteMapper {
         let swapTotal = value("SwapTotal")
         let swapFree = value("SwapFree")
 
+        // Count allocations even if the GPU limit is absent from this scrape.
+        var gpuShared: UInt64 = 0
+        if target.usesGTT {
+            gpuShared = metrics.samples(collector("gpu_memory_used_bytes"))
+                .reduce(UInt64(0)) { $0 + Self.bytes($1.value) }
+        }
+
         return MemoryMetrics(
             total: value("MemTotal"),
-            inUse: active + wired + compressed,
+            inUse: active + wired + compressed + gpuShared,
             wired: wired,
             compressed: compressed,
             active: active,
+            gpuShared: gpuShared,
             reclaimable: reclaimable,
             free: value("MemFree"),
             swapUsed: swapTotal > swapFree ? swapTotal - swapFree : 0,

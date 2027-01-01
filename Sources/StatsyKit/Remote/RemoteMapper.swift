@@ -121,6 +121,7 @@ public struct RemoteMapper: Sendable {
             memoryBytes: memoryTotal,
             ranksProcesses: target.ranksProcesses,
             processMemory: target.platform.processMemory,
+            usesGTT: target.usesGTT,
             platform: target.platform.name,
             osVersion: osVersion(from: metrics) ?? ""
         )

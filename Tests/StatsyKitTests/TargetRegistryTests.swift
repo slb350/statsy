@@ -6,6 +6,15 @@ import Testing
 struct TargetRegistryTests {
     private var remotes: [RemoteTarget] { TargetRegistry.all.compactMap(\.remote) }
 
+    @Test("Strix uses its recommissioned wired address and root NVMe")
+    func strixConfiguration() throws {
+        let remote = try #require(TargetRegistry.target(id: "strix")?.remote)
+        #expect(remote.localPort == 19174)
+        #expect(remote.diskDevices == ["nvme0n1"])
+        #expect(remote.volumes.map(\.mountPoint) == ["/"])
+        #expect(remote.gpuDescription?.contains("8060S") == true)
+    }
+
     @Test("homelab-1 describes the rebuilt host's discrete Radeon")
     func homelab1Hardware() throws {
         let remote = try #require(TargetRegistry.homelab1.remote)
@@ -78,6 +87,7 @@ struct TargetRegistryTests {
 
     @Test("each new host forwards to where its exporter listens", arguments: [
         (TargetRegistry.homelab1, "steve@192.168.68.73", "192.168.68.73", RemotePlatform.linux),
+        (TargetRegistry.strix, "steve@192.168.68.74", "192.168.68.74", .linux),
         (TargetRegistry.homelabLegion, "steve@192.168.68.72", "127.0.0.1", .linux),
         (TargetRegistry.macMini2, "stephenbrandon@192.168.68.82", "127.0.0.1", .macOS),
         (TargetRegistry.macMini3, "stephenbrandon@192.168.68.84", "127.0.0.1", .macOS),

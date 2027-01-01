@@ -1,6 +1,6 @@
 import Foundation
 
-/// One GPU, as the fleet collector reports it: nvidia-smi or a cached discrete amdgpu sample.
+/// One GPU, as the fleet collector reports it: nvidia-smi, amdgpu or fleet-sensors.
 ///
 /// On a remote Apple GPU, fleet-sensors reports the allocation and wired limit.
 /// The local sampler does not collect a GPU reading.
@@ -13,7 +13,7 @@ public struct GPUReading: Sendable, Equatable, Identifiable {
     public let watts: Double
     public let wattLimit: Double
     public let celsius: Double
-    /// What the memory figures are called on this card: `VRAM` on a discrete card or `SHARED` on an Apple GPU.
+    /// What the memory figures are called on this card: `VRAM` on a discrete card, `GTT` on a Linux APU or `SHARED` on an Apple GPU.
     public let memoryLabel: String
 
     public var memoryFraction: Double {

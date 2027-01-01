@@ -12,7 +12,8 @@ struct CPUPane: View {
                 value: Format.percent(cpu.busy),
                 color: Theme.purple,
                 captionLabel: "Load",
-                caption: loadAverage
+                caption: loadAverage,
+                secondary: gpuUtilization
             )
 
             VStack(alignment: .leading, spacing: 4) {
@@ -53,6 +54,15 @@ struct CPUPane: View {
                 }
             }
         }
+    }
+
+    private var gpuUtilization: HeroNumber.Secondary? {
+        guard let gpu = snapshot.inlineGPU else { return nil }
+        return .init(
+            label: "GPU",
+            value: Format.percent(gpu.utilization, decimals: 0),
+            color: Theme.yellow
+        )
     }
 
     private var loadAverage: String {

@@ -23,6 +23,16 @@ public enum TargetRegistry {
         diskDevices: ["nvme0n1"]
     )
 
+    public static let strix = linux(
+        id: "strix",
+        // The exporter only accepts Legion and the host's own wired address.
+        endpoint: ExporterEndpoint(address: "192.168.68.74", localPort: 19174, exporterHost: "192.168.68.74"),
+        model: "Ryzen AI Max+ 395 16C/32T", gpuDescription: "Radeon 8060S (unified)",
+        volumes: [RemoteVolume(mountPoint: "/", name: "Root", role: .system)],
+        diskDevices: ["nvme0n1"],
+        usesGTT: true
+    )
+
     public static let homelab1 = linux(
         id: "homelab-1",
         // The native exporter retains the LAN binding after the OS rebuild.
@@ -67,7 +77,8 @@ public enum TargetRegistry {
     private static func linux(
         id: String, endpoint: ExporterEndpoint,
         model: String, gpuDescription: String? = nil, volumes: [RemoteVolume],
-        diskDevices: [String], disabledCollectors: Set<String> = []
+        diskDevices: [String], usesGTT: Bool = false,
+        disabledCollectors: Set<String> = []
     ) -> Target {
         Target(
             id: id,
@@ -78,7 +89,7 @@ public enum TargetRegistry {
                     exporterHost: endpoint.exporterHost, localPort: endpoint.localPort,
                     hostName: id, model: model, gpuDescription: gpuDescription,
                     volumes: volumes, diskDevices: diskDevices,
-                    disabledCollectors: disabledCollectors
+                    usesGTT: usesGTT, disabledCollectors: disabledCollectors
                 )
             )
         )
@@ -175,7 +186,7 @@ public enum TargetRegistry {
     }
 
     public static let all: [Target] = [
-        local, homelabAI1, homelab1, homelabLegion, macMini2, macMini3, macMiniM6, macStudio, macStudio2
+        local, homelabAI1, strix, homelab1, homelabLegion, macMini2, macMini3, macMiniM6, macStudio, macStudio2
     ]
 
     public static func target(id: String) -> Target? {

@@ -33,10 +33,12 @@
 ### Task 1: Registry entry and the unified-memory declaration
 
 **Files:**
+
 - Modify: `Sources/StatsyKit/Targets/Target.swift`
 - Test: `Tests/StatsyKitTests/TargetSelectionTests.swift`
 
 **Interfaces:**
+
 - Consumes: nothing new.
 - Produces: `RemoteTarget.unifiedMemory: Bool` (stored property, init parameter `unifiedMemory: Bool = false` after `collectorPrefix`); `TargetRegistry.strix: Target`; `TargetRegistry.all == [local, homelabAI1, strix]`. Later tasks read `TargetRegistry.strix.remote!` and `target.unifiedMemory`.
 
@@ -147,10 +149,12 @@ git commit -m "feat(targets): register strix and declare its unified memory"
 ### Task 2: Strix fixture and the baseline mapper suite
 
 **Files:**
+
 - Create: `Tests/StatsyKitTests/Fixtures/strix.prom`
 - Create: `Tests/StatsyKitTests/RemoteMapperStrixTests.swift`
 
 **Interfaces:**
+
 - Consumes: `TargetRegistry.strix` from Task 1; the existing `RemoteMapper` API unchanged.
 - Produces: fixture resource `strix` (loadable via `Bundle.module`, subdirectory `Fixtures`); `RemoteMapperStrixTests.metrics`, `.target`, `.captured`, `mapped()` — Task 3 and 4 tests are appended to this file and reuse them.
 
@@ -168,7 +172,7 @@ wc -l /tmp/strix-full.prom   # expect thousands of lines
 
 Write `Tests/StatsyKitTests/Fixtures/strix.prom` with this header, the filtered scrape, then the contract block:
 
-```
+```text
 # Captured from strix with `curl http://192.168.68.63:9100/metrics`, reduced
 # to the series RemoteMapper reads, in the manner of homelab-ai-1.prom.
 # The GPU series at the end are NOT on this host yet: they are the contract
@@ -401,6 +405,7 @@ git commit -m "test(remote): pin the strix fixture and its amdgpu-stage contract
 ### Task 3: The gpuShared fold — model, mapper, pane, invariant
 
 **Files:**
+
 - Modify: `Sources/StatsyKit/Models/MemoryModels.swift`
 - Modify: `Sources/StatsyKit/Remote/RemoteMapper+Resources.swift`
 - Modify: `Sources/StatsyKit/Remote/RemoteMapper.swift:41`
@@ -409,6 +414,7 @@ git commit -m "test(remote): pin the strix fixture and its amdgpu-stage contract
 - Test: `Tests/StatsyKitTests/RemoteMapperStrixTests.swift`, `Tests/StatsyKitTests/RemoteMapperTests.swift`
 
 **Interfaces:**
+
 - Consumes: `RemoteTarget.unifiedMemory` (Task 1), the strix fixture suite (Task 2).
 - Produces: `MemoryMetrics.gpuShared: UInt64` (init parameter `gpuShared: UInt64 = 0` after `active`); `RemoteMapper.memory(from:)` as an instance method (`Self.memory` → `memory`). `inUse` includes `gpuShared` on unified targets.
 
@@ -604,6 +610,7 @@ git commit -m "feat(memory): count GPU-held memory as in use on unified targets"
 ### Task 4: The lone GTT card — label, width, capless power
 
 **Files:**
+
 - Modify: `Sources/StatsyKit/Models/GPUModels.swift`
 - Modify: `Sources/StatsyKit/Remote/RemoteMapper+Hardware.swift`
 - Modify: `Sources/Statsy/Views/Remote/GPUBand.swift`
@@ -611,6 +618,7 @@ git commit -m "feat(memory): count GPU-held memory as in use on unified targets"
 - Test: `Tests/StatsyKitTests/RemoteMapperStrixTests.swift`, `Tests/StatsyKitTests/RemoteMapperTests.swift`
 
 **Interfaces:**
+
 - Consumes: `RemoteTarget.unifiedMemory` (Task 1), strix fixture suite (Task 2).
 - Produces: `GPUReading.memoryLabel: String` (init parameter `memoryLabel: String = "VRAM"` after `celsius`). `GPUBand.cardWidth: CGFloat` (static, 420).
 
@@ -734,11 +742,13 @@ git commit -m "feat(panel): draw the strix GPU card from the GTT pool"
 ### Task 5: Fixture rendering, live probe, docs
 
 **Files:**
+
 - Modify: `Sources/Statsy/main.swift`
 - Modify: `README.md`
 - Modify: `AGENTS.md`
 
 **Interfaces:**
+
 - Consumes: everything from Tasks 1–4; `MetricSet(text:wanted:)`, `RemoteMapper` (both public).
 - Produces: `--fixture <path>` argument to `Statsy --render`, usable only with a remote `--target`.
 

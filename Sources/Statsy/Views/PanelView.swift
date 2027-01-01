@@ -4,8 +4,8 @@ import SwiftUI
 /// The whole panel, laid out at exactly 1280x480 to match the target display
 /// one-to-one.
 ///
-/// Every target gets the local panel's three columns, each spending its lower
-/// half on ranked processes. A host that reports GPUs adds a fourth column for them.
+/// Linux APUs show GTT usage in the memory pane and GPU load beside CPU
+/// load. Discrete GPUs and Apple GPUs get a fourth column.
 struct PanelView: View {
     let snapshot: Snapshot
 
@@ -62,8 +62,9 @@ extension Snapshot {
     /// Sampled in this process, so there is no link to report on.
     var isLocal: Bool { link.state == .local }
 
-    /// Whether there are GPU readings worth a column of their own.
-    var showsGPUPane: Bool { !gpus.isEmpty }
+    var showsGPUPane: Bool { !gpus.isEmpty && !machine.usesGTT }
+
+    var inlineGPU: GPUReading? { machine.usesGTT ? gpus.first : nil }
 
     /// Whether this target ranks processes.
     ///

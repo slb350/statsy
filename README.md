@@ -53,6 +53,7 @@ The menu bar item picks which machine the panel shows. The default is this Mac; 
 | Target | Machine |
 | --- | --- |
 | `homelab-ai-1` | Threadripper 3960X with three RTX 3080 20 GB cards, serving a 27B model |
+| `strix` | Ryzen AI Max+ 395 with a Radeon 8060S sharing system memory |
 | `homelab-1` | Core i5-12600K on MSI Z790 with a Radeon AI PRO R9700 32 GB, running Ubuntu 26.04.1 |
 | `homelab-legion` | Legion Go (Ryzen Z1 Extreme), the operations control plane |
 | `mac-mini-2`, `mac-mini-3` | M1 Mac minis |
@@ -62,6 +63,8 @@ The menu bar item picks which machine the panel shows. The default is this Mac; 
 ![Statsy showing homelab-ai-1](docs/images/panel-homelab-ai-1.png)
 
 Every target draws this Mac's three columns, process lists included: the host's own `top` streams over a second SSH session. A host with discrete GPUs adds a fourth column of cards, where the reading worth watching is how much VRAM is left. The ribbon carries unit, container and endpoint health in place of fan speeds. On the Studios, the graphics column shows GPU allocation against the wired-memory limit. The ribbon shows the CPU and GPU temperatures published by fleet-sensors.
+
+On Strix, GPU utilization sits beside CPU utilization. The memory bar includes a GPU segment for the Radeon allocation missing from the Linux memory buckets. The GPU pool limit can exceed installed RAM, so the headline uses the system total.
 
 Switching takes effect on a running panel without restarting it. [docs/adding-a-host.md](docs/adding-a-host.md) covers adding another machine.
 
@@ -98,7 +101,7 @@ pages separately as **reclaimable**. On a representative sample that means a
 70 GB in-use headline plus 44 GB reclaimable, while `top` combines both into
 114 GB used. Free includes both free and speculative pages.
 
-That formula holds on a Linux target too, with each bucket filled from `/proc/meminfo`: anonymous and shared pages as in use, unreclaimable kernel memory as wired, zswap as compressed, page cache as reclaimable. It matters most there, where an 80 GiB model sitting in page cache would otherwise show an idle host at 85% memory.
+Linux starts with the same formula, adding the GPU segment on Strix. The other buckets come from `/proc/meminfo`: anonymous and shared pages as in use, unreclaimable kernel memory as wired, zswap as compressed, page cache as reclaimable. It matters most there, where an 80 GiB model sitting in page cache would otherwise show an idle host at 85% memory.
 
 Process ranking needs `top` because unprivileged libproc cannot see other users'
 processes. `proc_pidinfo` and `proc_pid_rusage` return EPERM for about 180 of

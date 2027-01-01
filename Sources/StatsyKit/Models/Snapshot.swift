@@ -22,6 +22,9 @@ public struct MachineInfo: Sendable, Equatable {
     public let ranksProcesses: Bool
     /// What the memory list's figure measures.
     public let processMemory: ProcessMemory
+    /// GTT usage belongs in the RAM pane, with GPU load beside CPU load.
+    /// Darwin already accounts for its GPU allocations and uses a separate pane.
+    public let usesGTT: Bool
     /// "macOS" or "Linux". Named so the header does not have to assume.
     public let platform: String
     public let osVersion: String
@@ -38,6 +41,7 @@ public struct MachineInfo: Sendable, Equatable {
         host: String = "", model: String = "", clusters: [CPUCluster] = [],
         gpuDescription: String? = nil, memoryBytes: UInt64 = 0,
         ranksProcesses: Bool = false, processMemory: ProcessMemory = .footprint,
+        usesGTT: Bool = false,
         platform: String = "macOS", osVersion: String = ""
     ) {
         self.host = host
@@ -47,6 +51,7 @@ public struct MachineInfo: Sendable, Equatable {
         self.memoryBytes = memoryBytes
         self.ranksProcesses = ranksProcesses
         self.processMemory = processMemory
+        self.usesGTT = usesGTT
         self.platform = platform
         self.osVersion = osVersion
 

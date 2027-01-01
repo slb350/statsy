@@ -36,6 +36,7 @@ struct FleetFixture: Sendable {
         )
     }
 
+    static let strix = FleetFixture(name: "strix", target: TargetRegistry.strix.remote!)
     static let homelab1 = FleetFixture(name: "homelab-1", target: TargetRegistry.homelab1.remote!)
     static let legion = FleetFixture(
         name: "homelab-legion", target: TargetRegistry.homelabLegion.remote!
@@ -45,7 +46,7 @@ struct FleetFixture: Sendable {
     static let macMiniM6 = FleetFixture(name: "mac-mini-m6", target: TargetRegistry.macMiniM6.remote!)
     static let macStudio = FleetFixture(name: "mac-studio", target: TargetRegistry.macStudio.remote!)
     static let macStudio2 = FleetFixture(name: "mac-studio-2", target: TargetRegistry.macStudio2.remote!)
-    static let all = [homelab1, legion, macMini2, macMini3, macMiniM6, macStudio, macStudio2]
+    static let all = [homelab1, strix, legion, macMini2, macMini3, macMiniM6, macStudio, macStudio2]
 }
 
 @Suite("Remote mapper — the rest of the fleet")

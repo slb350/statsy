@@ -18,7 +18,7 @@ extension RemoteTarget {
             platform: platform, hostName: hostName, model: model,
             gpuDescription: gpuDescription, clusters: clusters,
             volumes: volumes, diskDevices: diskDevices,
-            collectorPrefix: collectorPrefix ?? self.collectorPrefix,
+            collectorPrefix: collectorPrefix ?? self.collectorPrefix, usesGTT: usesGTT,
             ranksProcesses: ranksProcesses, disabledCollectors: disabledCollectors
         )
     }

@@ -20,17 +20,16 @@ struct MemoryPane: View {
             )
 
             VStack(alignment: .leading, spacing: 4) {
-                SegmentedBar(segments: [
-                    .init(fraction: share(memory.wired), color: Theme.channelWhite),
-                    .init(fraction: share(memory.compressed), color: Theme.purple),
-                    .init(fraction: share(memory.active), color: Theme.yellow),
-                    .init(fraction: share(memory.reclaimable), color: Theme.yellowDim)
-                ])
+                SegmentedBar(segments: segments)
                 HStack(spacing: 0) {
                     legend("WIRE", memory.wired, Theme.channelWhite)
                     Spacer(minLength: 2)
                     legend("CMPR", memory.compressed, Theme.purple)
                     Spacer(minLength: 2)
+                    if memory.gpuShared > 0 {
+                        legend("GPU", memory.gpuShared, Theme.purpleLight)
+                        Spacer(minLength: 2)
+                    }
                     legend("ACTV", memory.active, Theme.yellow)
                     Spacer(minLength: 2)
                     legend("RECL", memory.reclaimable, Theme.yellowDim)
@@ -68,6 +67,20 @@ struct MemoryPane: View {
 
     private func share(_ bytes: UInt64) -> Double {
         .ratio(bytes, of: memory.total)
+    }
+
+    /// Keep the bar in legend order and omit the extra gap on other hosts.
+    private var segments: [SegmentedBar.Segment] {
+        var segments: [SegmentedBar.Segment] = [
+            .init(fraction: share(memory.wired), color: Theme.channelWhite),
+            .init(fraction: share(memory.compressed), color: Theme.purple),
+            .init(fraction: share(memory.active), color: Theme.yellow),
+            .init(fraction: share(memory.reclaimable), color: Theme.yellowDim)
+        ]
+        if memory.gpuShared > 0 {
+            segments.insert(.init(fraction: share(memory.gpuShared), color: Theme.purpleLight), at: 2)
+        }
+        return segments
     }
 
     private func legend(_ name: String, _ bytes: UInt64, _ color: Color) -> some View {

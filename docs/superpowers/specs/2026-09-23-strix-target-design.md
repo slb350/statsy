@@ -22,7 +22,7 @@ GPU stage**: the collector's GPU stage is `nvidia-smi`-only.
 amdgpu telemetry is entirely in sysfs on this host:
 
 | Reading | Source | Value at probe time |
-|---|---|---|
+| --- | --- | --- |
 | Utilisation | `/sys/class/drm/card0/device/gpu_busy_percent` | 0% |
 | Shared pool used | `mem_info_gtt_used` (+ `mem_info_vram_used`) | 88.7 GiB of 128 GiB |
 | VRAM carveout | `mem_info_vram_total` | 512 MiB |
@@ -54,7 +54,7 @@ meet; statsy ships against it using a fixture, and behaves sanely until
 deploy day. The stage reuses the existing `homelab_gpu_*` series names and
 label shapes, so `RemoteMapper.gpus(from:)` parses strix unchanged:
 
-```
+```text
 homelab_gpu_utilization_percent{asset_host="strix",gpu="0"}   ← gpu_busy_percent
 homelab_gpu_memory_total_bytes{asset_host="strix",gpu="0"}    ← mem_info_gtt_total + mem_info_vram_total
 homelab_gpu_memory_used_bytes{asset_host="strix",gpu="0"}     ← mem_info_gtt_used + mem_info_vram_used
